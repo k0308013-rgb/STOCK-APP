@@ -83,10 +83,219 @@
     .animate-lock-shake {
       animation: lockShake 0.35s ease-in-out;
     }
+
+    /* ============================================================
+       🦖 哥吉拉雙主題系統：晴空亮白 (daylight，預設) vs 深海覺醒 (atomic-dark)
+       ============================================================ */
+    @keyframes atomicPulse {
+      0%, 100% { box-shadow: 0 0 10px rgba(14, 165, 233, 0.45); }
+      50% { box-shadow: 0 0 20px rgba(56, 189, 248, 0.85); }
+    }
+    .atomic-glow {
+      animation: atomicPulse 2.4s ease-in-out infinite;
+    }
+    .atomic-bar {
+      background: linear-gradient(90deg, #0284c7 0%, #0ea5e9 45%, #38bdf8 80%, #67e8f9 100%);
+      box-shadow: 0 0 12px rgba(14, 165, 233, 0.55);
+    }
+
+    /* --- 預設：哥吉拉・晴空亮白 (Daylight) --- */
+    html[data-theme="daylight"] body {
+      background: linear-gradient(180deg, #e0f2fe 0%, #f1f5f9 26%, #f8fafc 100%);
+      color: #0f172a;
+    }
+    html[data-theme="daylight"] header,
+    html[data-theme="daylight"] footer {
+      background-color: rgba(255, 255, 255, 0.88) !important;
+      border-color: rgba(203, 213, 225, 0.85) !important;
+      color: #0f172a;
+    }
+    html[data-theme="daylight"] header .text-white,
+    html[data-theme="daylight"] footer .text-white {
+      color: #0f172a !important;
+    }
+    html[data-theme="daylight"] header .bg-slate-800\/60,
+    html[data-theme="daylight"] header .bg-slate-800\/80 {
+      background-color: #f1f5f9 !important;
+      border-color: #cbd5e1 !important;
+      color: #334155 !important;
+    }
+
+    /* 總資產主卡片：哥吉拉・放射原子藍白金卡（亮白頁面的視覺焦點！） */
+    html[data-theme="daylight"] #heroAssetCard {
+      background: linear-gradient(135deg, #0c4a6e 0%, #0369a1 52%, #0284c7 100%) !important;
+      border-color: rgba(56, 189, 248, 0.45) !important;
+      box-shadow: 0 18px 36px -10px rgba(3, 105, 161, 0.35), 0 6px 16px -6px rgba(14, 165, 233, 0.25) !important;
+      color: #ffffff;
+    }
+    html[data-theme="daylight"] #heroAssetCard .hero-subpanel {
+      background-color: rgba(7, 42, 70, 0.42) !important;
+      border-color: rgba(125, 211, 252, 0.25) !important;
+    }
+    html[data-theme="daylight"] #heroAssetCard .hero-seg-wrap {
+      background-color: rgba(7, 42, 70, 0.5) !important;
+      border-color: rgba(125, 211, 252, 0.3) !important;
+    }
+    html[data-theme="daylight"] #heroAssetCard .text-slate-400,
+    html[data-theme="daylight"] #heroAssetCard .text-slate-300 {
+      color: #e0f2fe !important;
+    }
+
+    /* 亮白主題下的一般卡片與容器 */
+    html[data-theme="daylight"] .light-card,
+    html[data-theme="daylight"] .holding-card,
+    html[data-theme="daylight"] .swipe-card,
+    html[data-theme="daylight"] #recordForm {
+      background: #ffffff !important;
+      border-color: #e2e8f0 !important;
+      box-shadow: 0 6px 20px -6px rgba(15, 23, 42, 0.08) !important;
+    }
+    html[data-theme="daylight"] .swipe-row {
+      background-color: #e2e8f0 !important;
+      border-color: #e2e8f0 !important;
+      box-shadow: 0 6px 18px -6px rgba(15, 23, 42, 0.07) !important;
+    }
+    html[data-theme="daylight"] .light-subbox {
+      background-color: #f8fafc !important;
+      border-color: #e2e8f0 !important;
+    }
+    html[data-theme="daylight"] .light-tab-track {
+      background-color: #e2e8f0 !important;
+      border-color: #cbd5e1 !important;
+    }
+    html[data-theme="daylight"] .light-tab-active {
+      background-color: #ffffff !important;
+      color: #0369a1 !important;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1) !important;
+    }
+    html[data-theme="daylight"] .light-tab-normal {
+      color: #475569 !important;
+    }
+    html[data-theme="daylight"] .ios-cell {
+      border-bottom: 1px solid #f1f5f9 !important;
+    }
+
+    /* 亮白主題下的文字反轉（排除 #heroAssetCard 內部與鎖定畫面以外的深底元素） */
+    html[data-theme="daylight"] main > *:not(#heroAssetCard) .text-white,
+    html[data-theme="daylight"] .modal-surface .text-white {
+      color: #0f172a !important;
+    }
+    html[data-theme="daylight"] main > *:not(#heroAssetCard) .text-slate-200,
+    html[data-theme="daylight"] main > *:not(#heroAssetCard) .text-slate-300,
+    html[data-theme="daylight"] .modal-surface .text-slate-200,
+    html[data-theme="daylight"] .modal-surface .text-slate-300 {
+      color: #334155 !important;
+    }
+    html[data-theme="daylight"] main > *:not(#heroAssetCard) .text-slate-400,
+    html[data-theme="daylight"] main > *:not(#heroAssetCard) .text-slate-500,
+    html[data-theme="daylight"] .modal-surface .text-slate-400,
+    html[data-theme="daylight"] .modal-surface .text-slate-500 {
+      color: #64748b !important;
+    }
+    html[data-theme="daylight"] main > *:not(#heroAssetCard) .bg-slate-950,
+    html[data-theme="daylight"] main > *:not(#heroAssetCard) .bg-slate-950\/90,
+    html[data-theme="daylight"] main > *:not(#heroAssetCard) .bg-slate-950\/70,
+    html[data-theme="daylight"] main > *:not(#heroAssetCard) .bg-slate-950\/60,
+    html[data-theme="daylight"] main > *:not(#heroAssetCard) .bg-slate-900,
+    html[data-theme="daylight"] main > *:not(#heroAssetCard) .bg-slate-900\/90,
+    html[data-theme="daylight"] main > *:not(#heroAssetCard) .bg-slate-800,
+    html[data-theme="daylight"] main > *:not(#heroAssetCard) .bg-slate-800\/90,
+    html[data-theme="daylight"] main > *:not(#heroAssetCard) .bg-slate-800\/80,
+    html[data-theme="daylight"] main > *:not(#heroAssetCard) .bg-slate-800\/70,
+    html[data-theme="daylight"] main > *:not(#heroAssetCard) .bg-slate-700\/60,
+    html[data-theme="daylight"] main > *:not(#heroAssetCard) .bg-slate-700\/50 {
+      background-color: #f1f5f9 !important;
+      border-color: #cbd5e1 !important;
+    }
+    html[data-theme="daylight"] .swipe-row .bg-rose-600,
+    html[data-theme="daylight"] .swipe-row .bg-slate-600 {
+      color: #ffffff !important;
+    }
+    html[data-theme="daylight"] .modal-surface {
+      background-color: #ffffff !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+    html[data-theme="daylight"] .modal-surface input,
+    html[data-theme="daylight"] .modal-surface select,
+    html[data-theme="daylight"] main > *:not(#heroAssetCard) input,
+    html[data-theme="daylight"] main > *:not(#heroAssetCard) select {
+      color: #0f172a !important;
+    }
+    html[data-theme="daylight"] .modal-surface .bg-slate-950,
+    html[data-theme="daylight"] .modal-surface .bg-slate-950\/70,
+    html[data-theme="daylight"] .modal-surface .bg-slate-950\/80,
+    html[data-theme="daylight"] .modal-surface .bg-slate-900,
+    html[data-theme="daylight"] .modal-surface .bg-slate-800 {
+      background-color: #f1f5f9 !important;
+      border-color: #cbd5e1 !important;
+    }
+    html[data-theme="daylight"] .modal-surface .border-slate-800,
+    html[data-theme="daylight"] main > *:not(#heroAssetCard) .border-slate-800,
+    html[data-theme="daylight"] main > *:not(#heroAssetCard) .border-slate-800\/80,
+    html[data-theme="daylight"] main > *:not(#heroAssetCard) .border-slate-800\/50,
+    html[data-theme="daylight"] main > *:not(#heroAssetCard) .border-slate-700\/50,
+    html[data-theme="daylight"] main > *:not(#heroAssetCard) .border-slate-700\/40 {
+      border-color: #e2e8f0 !important;
+    }
+    html[data-theme="daylight"] #appLockOverlay,
+    html[data-theme="daylight"] #privacyVeil {
+      background: linear-gradient(180deg, #e0f2fe 0%, #f8fafc 45%, #f1f5f9 100%) !important;
+    }
+    html[data-theme="daylight"] #appLockOverlay h2 {
+      color: #0f172a !important;
+    }
+    html[data-theme="daylight"] #appLockOverlay .lock-key-btn {
+      background-color: #ffffff !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+    }
+    html[data-theme="daylight"] #appLockOverlay .lock-key-sub {
+      background-color: #e2e8f0 !important;
+      border-color: #cbd5e1 !important;
+      color: #475569 !important;
+    }
+    /* 亮白主題下的綠/紅文字提高對比度 */
+    html[data-theme="daylight"] main > *:not(#heroAssetCard) .text-emerald-400,
+    html[data-theme="daylight"] main > *:not(#heroAssetCard) .text-emerald-300,
+    html[data-theme="daylight"] .modal-surface .text-emerald-400,
+    html[data-theme="daylight"] header .text-emerald-400 {
+      color: #059669 !important;
+    }
+    html[data-theme="daylight"] main > *:not(#heroAssetCard) .text-rose-400,
+    html[data-theme="daylight"] main > *:not(#heroAssetCard) .text-rose-300 {
+      color: #e11d48 !important;
+    }
+    html[data-theme="daylight"] main > *:not(#heroAssetCard) .text-cyan-400 {
+      color: #0284c7 !important;
+    }
+    html[data-theme="daylight"] main > *:not(#heroAssetCard) .text-amber-400,
+    html[data-theme="daylight"] main > *:not(#heroAssetCard) .text-amber-300 {
+      color: #d97706 !important;
+    }
+
+    /* --- 深海覺醒主題 (Atomic Dark) --- */
+    html[data-theme="atomic-dark"] body {
+      background: linear-gradient(180deg, #061325 0%, #09111f 55%, #070c17 100%);
+      color: #f1f5f9;
+    }
+    html[data-theme="atomic-dark"] #heroAssetCard {
+      background: linear-gradient(145deg, #0c2340 0%, #0f172a 55%, #082032 100%) !important;
+      border-color: rgba(56, 189, 248, 0.35) !important;
+    }
   </style>
   <script>
-    // 頁面渲染前同步檢查是否需要上鎖，避免總資產數字閃現
-    (function preCheckAppLock() {
+    // 頁面渲染前同步套用主題 + 檢查安全鎖，避免畫面閃爍
+    (function preInitThemeAndLock() {
+      try {
+        const savedTheme = localStorage.getItem('INVEST_APP_THEME') || 'daylight';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        const themeMeta = document.querySelector('meta[name="theme-color"]');
+        if (themeMeta) themeMeta.setAttribute('content', savedTheme === 'daylight' ? '#e0f2fe' : '#061325');
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'daylight');
+      }
       try {
         const enabled = localStorage.getItem('INVEST_LOCK_ENABLED') === 'true';
         const hasPin = !!localStorage.getItem('INVEST_LOCK_PIN_HASH');
@@ -156,18 +365,18 @@
     <!-- 中下半部：觸控數字鍵盤 -->
     <div class="relative z-10 w-full max-w-[270px] space-y-3 pb-4">
       <div class="grid grid-cols-3 gap-3">
-        <button type="button" onclick="appendLockPinDigit('1')" class="h-14 rounded-2xl bg-slate-800/80 hover:bg-slate-700/80 active:scale-95 border border-slate-700/60 text-xl font-bold text-white transition">1</button>
-        <button type="button" onclick="appendLockPinDigit('2')" class="h-14 rounded-2xl bg-slate-800/80 hover:bg-slate-700/80 active:scale-95 border border-slate-700/60 text-xl font-bold text-white transition">2</button>
-        <button type="button" onclick="appendLockPinDigit('3')" class="h-14 rounded-2xl bg-slate-800/80 hover:bg-slate-700/80 active:scale-95 border border-slate-700/60 text-xl font-bold text-white transition">3</button>
-        <button type="button" onclick="appendLockPinDigit('4')" class="h-14 rounded-2xl bg-slate-800/80 hover:bg-slate-700/80 active:scale-95 border border-slate-700/60 text-xl font-bold text-white transition">4</button>
-        <button type="button" onclick="appendLockPinDigit('5')" class="h-14 rounded-2xl bg-slate-800/80 hover:bg-slate-700/80 active:scale-95 border border-slate-700/60 text-xl font-bold text-white transition">5</button>
-        <button type="button" onclick="appendLockPinDigit('6')" class="h-14 rounded-2xl bg-slate-800/80 hover:bg-slate-700/80 active:scale-95 border border-slate-700/60 text-xl font-bold text-white transition">6</button>
-        <button type="button" onclick="appendLockPinDigit('7')" class="h-14 rounded-2xl bg-slate-800/80 hover:bg-slate-700/80 active:scale-95 border border-slate-700/60 text-xl font-bold text-white transition">7</button>
-        <button type="button" onclick="appendLockPinDigit('8')" class="h-14 rounded-2xl bg-slate-800/80 hover:bg-slate-700/80 active:scale-95 border border-slate-700/60 text-xl font-bold text-white transition">8</button>
-        <button type="button" onclick="appendLockPinDigit('9')" class="h-14 rounded-2xl bg-slate-800/80 hover:bg-slate-700/80 active:scale-95 border border-slate-700/60 text-xl font-bold text-white transition">9</button>
-        <button type="button" onclick="clearLockPinInput()" class="h-14 rounded-2xl bg-slate-900/70 hover:bg-slate-800 active:scale-95 border border-slate-800 text-xs font-bold text-slate-400 transition">清除</button>
-        <button type="button" onclick="appendLockPinDigit('0')" class="h-14 rounded-2xl bg-slate-800/80 hover:bg-slate-700/80 active:scale-95 border border-slate-700/60 text-xl font-bold text-white transition">0</button>
-        <button type="button" onclick="backspaceLockPinDigit()" class="h-14 rounded-2xl bg-slate-900/70 hover:bg-slate-800 active:scale-95 border border-slate-800 text-base font-bold text-slate-300 transition">⌫</button>
+        <button type="button" onclick="appendLockPinDigit('1')" class="lock-key-btn h-14 rounded-2xl bg-slate-800/80 hover:bg-slate-700/80 active:scale-95 border border-slate-700/60 text-xl font-bold text-white transition">1</button>
+        <button type="button" onclick="appendLockPinDigit('2')" class="lock-key-btn h-14 rounded-2xl bg-slate-800/80 hover:bg-slate-700/80 active:scale-95 border border-slate-700/60 text-xl font-bold text-white transition">2</button>
+        <button type="button" onclick="appendLockPinDigit('3')" class="lock-key-btn h-14 rounded-2xl bg-slate-800/80 hover:bg-slate-700/80 active:scale-95 border border-slate-700/60 text-xl font-bold text-white transition">3</button>
+        <button type="button" onclick="appendLockPinDigit('4')" class="lock-key-btn h-14 rounded-2xl bg-slate-800/80 hover:bg-slate-700/80 active:scale-95 border border-slate-700/60 text-xl font-bold text-white transition">4</button>
+        <button type="button" onclick="appendLockPinDigit('5')" class="lock-key-btn h-14 rounded-2xl bg-slate-800/80 hover:bg-slate-700/80 active:scale-95 border border-slate-700/60 text-xl font-bold text-white transition">5</button>
+        <button type="button" onclick="appendLockPinDigit('6')" class="lock-key-btn h-14 rounded-2xl bg-slate-800/80 hover:bg-slate-700/80 active:scale-95 border border-slate-700/60 text-xl font-bold text-white transition">6</button>
+        <button type="button" onclick="appendLockPinDigit('7')" class="lock-key-btn h-14 rounded-2xl bg-slate-800/80 hover:bg-slate-700/80 active:scale-95 border border-slate-700/60 text-xl font-bold text-white transition">7</button>
+        <button type="button" onclick="appendLockPinDigit('8')" class="lock-key-btn h-14 rounded-2xl bg-slate-800/80 hover:bg-slate-700/80 active:scale-95 border border-slate-700/60 text-xl font-bold text-white transition">8</button>
+        <button type="button" onclick="appendLockPinDigit('9')" class="lock-key-btn h-14 rounded-2xl bg-slate-800/80 hover:bg-slate-700/80 active:scale-95 border border-slate-700/60 text-xl font-bold text-white transition">9</button>
+        <button type="button" onclick="clearLockPinInput()" class="lock-key-sub h-14 rounded-2xl bg-slate-900/70 hover:bg-slate-800 active:scale-95 border border-slate-800 text-xs font-bold text-slate-400 transition">清除</button>
+        <button type="button" onclick="appendLockPinDigit('0')" class="lock-key-btn h-14 rounded-2xl bg-slate-800/80 hover:bg-slate-700/80 active:scale-95 border border-slate-700/60 text-xl font-bold text-white transition">0</button>
+        <button type="button" onclick="backspaceLockPinDigit()" class="lock-key-sub h-14 rounded-2xl bg-slate-900/70 hover:bg-slate-800 active:scale-95 border border-slate-800 text-base font-bold text-slate-300 transition">⌫</button>
       </div>
       <div class="text-center pt-1">
         <button type="button" onclick="forgotPinResetLocal()" class="text-[11px] text-slate-500 hover:text-slate-300 underline underline-offset-2">忘記 PIN 碼？清除本機設定重置</button>
@@ -180,34 +389,40 @@
        =============================== -->
   <header class="sticky top-0 z-40 bg-[#090d16]/90 backdrop-blur-xl border-b border-slate-800/80 px-4 safe-top pb-3">
     <div class="flex items-center justify-between">
-      <!-- App Icon 與 標題 -->
-      <div class="flex items-center space-x-3">
-        <div id="headerIconWrap" class="relative w-10 h-10 rounded-2xl overflow-hidden shadow-lg shadow-emerald-500/20 flex-shrink-0 border border-emerald-500/30">
+      <!-- App Icon 與 標題 (融入哥吉拉怪獸資產徽章) -->
+      <div class="flex items-center space-x-2.5">
+        <div id="headerIconWrap" class="relative w-10 h-10 rounded-2xl overflow-hidden shadow-lg shadow-sky-500/20 flex-shrink-0 border border-sky-400/40">
           <img id="headerAppIcon" src="./apple-touch-icon.png" alt="App Icon" class="w-full h-full object-cover">
         </div>
         <div>
           <div class="flex items-center space-x-1.5">
-            <h1 id="headerAppTitle" class="text-base font-bold tracking-tight text-white">指數投資 Portfolio</h1>
-            <span id="headerEnvBadge" class="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 font-semibold border border-emerald-500/30">LIVE</span>
+            <h1 id="headerAppTitle" class="text-sm sm:text-base font-black tracking-tight text-white flex items-center space-x-1">
+              <span>指數投資</span>
+              <span class="text-sky-400 text-xs" title="怪獸資產進化中">🦖</span>
+            </h1>
+            <span id="headerEnvBadge" class="text-[10px] px-1.5 py-0.5 rounded-full bg-sky-500/15 text-sky-500 font-bold border border-sky-500/30">LIVE</span>
           </div>
-          <p id="headerAppSubtitle" class="text-[11px] text-slate-400">Google 試算表即時連線</p>
+          <p id="headerAppSubtitle" class="text-[11px] text-slate-400">哥吉拉資產進化儀表板</p>
         </div>
       </div>
 
-      <!-- 右側：快速鎖定、設定與匯率標籤 -->
-      <div class="flex items-center space-x-1.5 sm:space-x-2">
-        <button type="button" id="headerLockBtn" onclick="lockAppManually()" title="立即上鎖" class="hidden text-emerald-400 hover:text-emerald-300 p-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 active:scale-95 transition">
+      <!-- 右側：明暗主題切換、快速鎖定、設定與匯率標籤 -->
+      <div class="flex items-center space-x-1.5">
+        <button type="button" id="headerThemeBtn" onclick="toggleAppTheme()" title="切換亮白 / 深海覺醒主題" class="text-slate-400 hover:text-sky-500 p-1.5 rounded-xl bg-slate-800/60 border border-slate-700/60 active:scale-95 transition text-xs leading-none">
+          <span id="headerThemeIcon">☀️</span>
+        </button>
+        <button type="button" id="headerLockBtn" onclick="lockAppManually()" title="立即上鎖" class="hidden text-sky-400 hover:text-sky-300 p-1.5 rounded-xl bg-sky-500/10 border border-sky-500/30 active:scale-95 transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
           </svg>
         </button>
-        <button type="button" onclick="openSettings()" class="text-slate-400 hover:text-white p-1.5 rounded-xl bg-slate-800/60 border border-slate-700/60 active:scale-95 transition">
+        <button type="button" onclick="openSettings()" class="text-slate-400 hover:text-white p-1.5 rounded-xl bg-slate-800/60 border border-slate-700/60 active:scale-95 transition" title="外觀、漲跌色與安全設定">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
           </svg>
         </button>
-        <div class="flex items-center space-x-1 bg-slate-800/80 border border-slate-700/60 rounded-full px-2.5 py-1">
+        <div class="flex items-center space-x-1 bg-slate-800/80 border border-slate-700/60 rounded-full px-2 py-1">
           <span class="text-[10px] text-slate-400 font-medium">USD</span>
           <span id="headerUsdRate" class="font-mono text-xs font-bold text-emerald-400">32.40</span>
         </div>
@@ -220,34 +435,38 @@
        =============================== -->
   <main class="flex-1 overflow-y-auto px-4 pt-3 pb-32 space-y-4 max-w-lg mx-auto w-full">
 
-    <!-- 1. 全球總資產概況卡片 (對標 IBKR 視覺排版) -->
-    <div class="relative overflow-hidden rounded-3xl bg-gradient-to-b from-slate-800/90 to-slate-900/95 border border-slate-700/60 p-3.5 sm:p-4 shadow-2xl">
-      <div class="absolute -right-10 -bottom-10 w-40 h-40 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+    <!-- 1. 全球總資產概況卡片 (哥吉拉原子藍白金卡 + 精緻背鰭向量浮水印) -->
+    <div id="heroAssetCard" class="relative overflow-hidden rounded-3xl bg-gradient-to-b from-slate-800/90 to-slate-900/95 border border-slate-700/60 p-3.5 sm:p-4 shadow-2xl">
+      <!-- 哥吉拉背鰭向量裝飾浮水印 (低調有質感) -->
+      <svg class="pointer-events-none select-none absolute -right-3 -top-2 w-40 h-28 opacity-[0.14] text-sky-200" viewBox="0 0 220 130" fill="currentColor" aria-hidden="true">
+        <path d="M18 118 C36 96, 48 64, 58 28 C66 56, 76 74, 86 84 C96 54, 110 22, 126 6 C132 42, 144 68, 158 80 C168 58, 180 40, 194 32 C194 64, 204 92, 216 118 Z"/>
+      </svg>
+      <div class="absolute -left-10 -bottom-10 w-44 h-44 bg-sky-400/15 rounded-full blur-3xl pointer-events-none"></div>
       
-      <!-- 頂部列：價值 (NT$) vs 業績 (%) 切換器 + 方案 B 年化切換鈕 + 功能按鈕 (像 IBKR 頂部，超寬自適應防擠出) -->
-      <div class="flex justify-between items-center mb-2.5">
+      <!-- 頂部列：價值 (NT$) vs 業績 (%) 切換器 + 方案 B 年化切換鈕 + 功能按鈕 -->
+      <div class="relative z-10 flex justify-between items-center mb-2.5">
         <div class="flex items-center space-x-1 sm:space-x-1.5 shrink-0">
           <!-- 價值 / 業績 切換器 -->
-          <div class="flex items-center p-0.5 rounded-xl bg-slate-950/80 border border-slate-700/80 text-[11px] sm:text-xs font-bold shadow-inner shrink-0">
-            <button type="button" onclick="setChartMetric('VALUE')" id="metricBtnValue" class="px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg bg-emerald-500 text-slate-950 font-black transition-all">價值 (NT$)</button>
-            <button type="button" onclick="setChartMetric('RATE')" id="metricBtnRate" class="px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg text-slate-400 hover:text-white transition-all">業績 (％)</button>
+          <div class="hero-seg-wrap flex items-center p-0.5 rounded-xl bg-slate-950/80 border border-slate-700/80 text-[11px] sm:text-xs font-bold shadow-inner shrink-0">
+            <button type="button" onclick="setChartMetric('VALUE')" id="metricBtnValue" class="px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg bg-sky-400 text-slate-950 font-black transition-all">價值 (NT$)</button>
+            <button type="button" onclick="setChartMetric('RATE')" id="metricBtnRate" class="px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg text-slate-300 hover:text-white transition-all">業績 (％)</button>
           </div>
 
-          <!-- 方案 B：年化報酬率快捷切換膠囊 (超緊湊設計，行動裝置不擠破版面) -->
-          <button type="button" onclick="toggleAnnualizedReturn()" id="btnToggleAnnualized" class="px-2 py-0.5 sm:py-1 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/70 text-[10px] sm:text-[11px] font-bold text-slate-400 hover:text-emerald-300 transition flex items-center space-x-1 active:scale-95 shadow-sm whitespace-nowrap shrink-0" title="點擊在「累計總報酬」與「年化複合報酬率」之間切換">
-            <span>🌱</span>
+          <!-- 方案 B：年化報酬率快捷切換膠囊 -->
+          <button type="button" onclick="toggleAnnualizedReturn()" id="btnToggleAnnualized" class="hero-seg-wrap px-2 py-0.5 sm:py-1 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/70 text-[10px] sm:text-[11px] font-bold text-sky-200 hover:text-white transition flex items-center space-x-1 active:scale-95 shadow-sm whitespace-nowrap shrink-0" title="點擊在「累計總報酬」與「年化複合報酬率」之間切換">
+            <span>⚡</span>
             <span id="annualizedPillText">年化 +6.9%</span>
           </button>
         </div>
 
-        <div class="flex items-center space-x-1 sm:space-x-1.5 text-slate-400 shrink-0">
+        <div class="flex items-center space-x-1 sm:space-x-1.5 text-sky-100/80 shrink-0">
           <button type="button" onclick="togglePrivacy()" class="p-1 hover:text-white transition" title="隱私模式">
             <svg id="eyeIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/>
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
             </svg>
           </button>
-          <button type="button" onclick="loadInitialData()" class="text-[11px] sm:text-xs text-emerald-400 hover:text-emerald-300 flex items-center space-x-1 active:scale-95 transition px-1.5 py-0.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20" title="更新即時數據">
+          <button type="button" onclick="loadInitialData()" class="text-[11px] sm:text-xs text-sky-100 hover:text-white flex items-center space-x-1 active:scale-95 transition px-1.5 py-0.5 rounded-lg bg-white/15 border border-white/25" title="更新即時數據">
             <svg id="refreshSpinner" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/>
             </svg>
@@ -256,29 +475,35 @@
         </div>
       </div>
 
-      <!-- 核心大字區：隨 價值 / 業績 切換直接帶入幾趴或總金額 (對標 IBKR 核心大字) -->
-      <div class="mb-2">
+      <!-- 核心大字區 -->
+      <div class="relative z-10 mb-2">
         <div id="displayHeroNumber" class="text-3xl font-black tracking-tight text-white font-mono leading-tight">
           NT$ --
         </div>
-        <div class="flex items-center space-x-2 mt-1">
-          <span id="heroLabel" class="text-xs font-bold text-slate-300">全球總資產淨值</span>
-          <span id="chartScrubBadge" class="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">即時</span>
+        <div class="flex items-center justify-between mt-1">
+          <div class="flex items-center space-x-2">
+            <span id="heroLabel" class="text-xs font-bold text-sky-100">全球總資產淨值</span>
+            <span id="chartScrubBadge" class="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-md bg-white/15 text-sky-100 border border-white/25">即時</span>
+          </div>
+          <!-- 台美漲跌色快速切換小膠囊 -->
+          <button type="button" onclick="toggleMarketColorMode()" id="heroColorModeBtn" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-black/25 hover:bg-black/35 text-sky-100 border border-white/20 active:scale-95 transition" title="點擊切換台股紅漲 / 美股綠漲">
+            🇹🇼 紅漲綠跌
+          </button>
         </div>
       </div>
 
-      <!-- 次要詳細數值卡片 (保留金額與投入成本，支援點擊切換年化) -->
-      <div class="grid grid-cols-2 gap-2 py-2 px-3 rounded-2xl bg-slate-900/70 border border-slate-700/40 text-xs">
+      <!-- 次要詳細數值卡片 -->
+      <div class="hero-subpanel relative z-10 grid grid-cols-2 gap-2 py-2 px-3 rounded-2xl bg-slate-900/70 border border-slate-700/40 text-xs">
         <div>
           <div id="secLabelLeft" class="text-[10px] text-slate-400 font-medium">總投入成本</div>
-          <div id="displaySecLeft" class="text-xs font-mono font-bold text-slate-300 mt-0.5">NT$ --</div>
+          <div id="displaySecLeft" class="text-xs font-mono font-bold text-white mt-0.5">NT$ --</div>
         </div>
         <div onclick="toggleAnnualizedReturn()" class="text-right cursor-pointer group active:scale-95 transition" title="點擊在「累計總報酬」與「年化複合報酬率」之間切換">
           <div class="flex items-center justify-end space-x-1">
             <span id="secLabelRight" class="text-[10px] text-slate-400 font-medium">實際總報酬率</span>
-            <span id="annualizedBadge" class="text-[9px] px-1 py-0.2 rounded bg-slate-800 text-slate-400 group-hover:text-emerald-300 border border-slate-700/60 font-mono transition">⇄ 年化</span>
+            <span id="annualizedBadge" class="text-[9px] px-1 py-0.2 rounded bg-white/15 text-sky-100 border border-white/20 font-mono transition">⇄ 年化</span>
           </div>
-          <div id="displaySecRight" class="text-xs font-mono font-bold text-emerald-400 mt-0.5">--%</div>
+          <div id="displaySecRight" class="text-xs font-mono font-bold text-rose-300 mt-0.5">--%</div>
         </div>
       </div>
 
@@ -307,16 +532,16 @@
       </div>
     </div>
 
-    <!-- 1.5. 🎯 財務自由目標與複利進度卡片 (年齡 / 目標 / 達成率進度條 / 每年再投入成本診斷) -->
-    <div class="rounded-3xl bg-gradient-to-b from-slate-800/90 to-slate-900/95 border border-slate-700/60 p-4 shadow-xl space-y-3">
-      <!-- 標題列：目標進度 + 達成率徽章 + 設定按鈕 -->
+    <!-- 1.5. 🦖 哥吉拉財務自由目標、進化里程碑與複利進度卡片 -->
+    <div class="light-card rounded-3xl bg-gradient-to-b from-slate-800/90 to-slate-900/95 border border-slate-700/60 p-4 shadow-xl space-y-3">
+      <!-- 標題列：目標進度 + 達成率徽章 + 哥吉拉目前等級 + 設定按鈕 -->
       <div class="flex justify-between items-center">
-        <div class="flex items-center space-x-2">
-          <span class="text-base">🎯</span>
-          <span class="text-sm font-black text-white tracking-tight">財務目標達成率</span>
-          <span id="goalPercentBadge" class="text-[11px] font-mono font-black px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">--%</span>
+        <div class="flex items-center space-x-1.5 flex-wrap gap-y-1">
+          <span class="text-base">🦖</span>
+          <span class="text-sm font-black text-white tracking-tight">財務目標與怪獸進化</span>
+          <span id="goalPercentBadge" class="text-[11px] font-mono font-black px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-500 border border-sky-500/40">--%</span>
         </div>
-        <button type="button" onclick="openGoalSettingsModal()" class="text-[11px] font-bold text-slate-400 hover:text-emerald-300 flex items-center space-x-1 px-2.5 py-1 rounded-xl bg-slate-950/70 border border-slate-700/70 active:scale-95 transition shadow-sm" title="自訂年齡、目標金額、每年再投入成本與預期報酬率">
+        <button type="button" onclick="openGoalSettingsModal()" class="text-[11px] font-bold text-slate-400 hover:text-sky-400 flex items-center space-x-1 px-2.5 py-1 rounded-xl bg-slate-950/70 border border-slate-700/70 active:scale-95 transition shadow-sm shrink-0" title="自訂年齡、目標金額、每年再投入成本與預期報酬率">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -325,15 +550,38 @@
         </button>
       </div>
 
-      <!-- 總目標進度條 (2500萬) -->
+      <!-- 總目標進度條 (放射熱線充能條) -->
       <div class="space-y-1">
         <div class="relative w-full h-3 bg-slate-950/90 rounded-full overflow-hidden border border-slate-700/60 p-0.5 shadow-inner">
-          <div id="goalProgressBar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-400 transition-all duration-700 shadow-[0_0_10px_rgba(16,185,129,0.5)]" style="width: 0%"></div>
+          <div id="goalProgressBar" class="h-full rounded-full atomic-bar transition-all duration-700" style="width: 0%"></div>
         </div>
         <div class="flex justify-between items-center text-[11px] font-mono font-semibold">
-          <span id="goalCurrentText" class="text-emerald-400 font-bold">目前 NT$ --</span>
+          <span id="goalCurrentText" class="text-sky-500 font-bold">目前 NT$ --</span>
           <span id="goalTargetText" class="text-slate-300 font-bold">目標 NT$ --</span>
         </div>
+      </div>
+
+      <!-- 🦖🏆 功能 4：哥吉拉財富里程碑進化關卡 -->
+      <div class="light-subbox p-3 rounded-2xl bg-slate-950/70 border border-slate-800 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center space-x-1.5 min-w-0">
+            <span id="kaijuRankIcon" class="text-lg leading-none">⚡</span>
+            <div class="min-w-0">
+              <div class="flex items-center space-x-1.5">
+                <span id="kaijuRankBadge" class="text-[11px] font-black text-white truncate">Lv.4 原子充能</span>
+                <span id="kaijuUnlockedCount" class="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-full bg-sky-500/15 text-sky-500 border border-sky-500/30">4/8</span>
+              </div>
+              <p id="kaijuNextHint" class="text-[10px] text-slate-400 font-mono truncate">距離下一進化還差 --</p>
+            </div>
+          </div>
+          <span id="kaijuStagePct" class="text-[11px] font-mono font-black text-sky-500 shrink-0">--%</span>
+        </div>
+        <!-- 關卡階段進度條 -->
+        <div class="relative w-full h-1.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+          <div id="kaijuNextBar" class="h-full rounded-full atomic-bar transition-all duration-700" style="width: 0%"></div>
+        </div>
+        <!-- 橫向怪獸進化徽章軌道 -->
+        <div id="kaijuMilestoneTrack" class="flex items-center space-x-1.5 overflow-x-auto custom-scroll pb-0.5 pt-0.5"></div>
       </div>
 
       <!-- 🌟 年度再投入達標診斷列 (實際已投入 vs 定義預定目標) -->
@@ -387,19 +635,23 @@
       </div>
     </div>
 
-    <!-- 2. 三分頁切換 (Segmented Tab Bar) -->
-    <div class="grid grid-cols-3 p-1 bg-slate-900/90 border border-slate-800 rounded-2xl shadow-inner">
-      <button type="button" onclick="switchTab('holdings')" id="tabBtnHoldings" class="py-2 rounded-xl text-xs font-bold transition-all duration-200 bg-slate-800 text-white shadow-md flex items-center justify-center space-x-1">
+    <!-- 2. 四分頁切換 (Segmented Tab Bar：持股 / 再平衡 / 記帳 / 歷史) -->
+    <div class="light-tab-track grid grid-cols-4 p-1 bg-slate-900/90 border border-slate-800 rounded-2xl shadow-inner gap-0.5">
+      <button type="button" onclick="switchTab('holdings')" id="tabBtnHoldings" class="light-tab-active py-2 rounded-xl text-[11px] sm:text-xs font-bold transition-all duration-200 bg-slate-800 text-white shadow-md flex items-center justify-center space-x-1">
         <span>📊</span>
-        <span>持股部位</span>
+        <span>持股</span>
       </button>
-      <button type="button" onclick="switchTab('trade')" id="tabBtnTrade" class="py-2 rounded-xl text-xs font-bold transition-all duration-200 text-slate-400 hover:text-white flex items-center justify-center space-x-1">
+      <button type="button" onclick="switchTab('rebalance')" id="tabBtnRebalance" class="light-tab-normal py-2 rounded-xl text-[11px] sm:text-xs font-bold transition-all duration-200 text-slate-400 hover:text-white flex items-center justify-center space-x-1">
+        <span>⚖️</span>
+        <span>再平衡</span>
+      </button>
+      <button type="button" onclick="switchTab('trade')" id="tabBtnTrade" class="light-tab-normal py-2 rounded-xl text-[11px] sm:text-xs font-bold transition-all duration-200 text-slate-400 hover:text-white flex items-center justify-center space-x-1">
         <span>📝</span>
-        <span>快速記帳</span>
+        <span>記帳</span>
       </button>
-      <button type="button" onclick="switchTab('history')" id="tabBtnHistory" class="py-2 rounded-xl text-xs font-bold transition-all duration-200 text-slate-400 hover:text-white flex items-center justify-center space-x-1">
+      <button type="button" onclick="switchTab('history')" id="tabBtnHistory" class="light-tab-normal py-2 rounded-xl text-[11px] sm:text-xs font-bold transition-all duration-200 text-slate-400 hover:text-white flex items-center justify-center space-x-1">
         <span>📜</span>
-        <span id="historyTabLabel">歷史紀錄</span>
+        <span id="historyTabLabel">歷史</span>
       </button>
     </div>
 
@@ -461,6 +713,73 @@
       <!-- 持股明細卡片容器 -->
       <div id="holdingsList" class="space-y-3">
         <div class="text-center py-8 text-xs text-slate-500">載入持股細項中...</div>
+      </div>
+    </div>
+
+    <!-- ===============================
+         頁籤 1.5：⚖️ 功能 1 — 發薪再平衡計算機 (只買不賣智慧加碼)
+         =============================== -->
+    <div id="tabContentRebalance" class="hidden space-y-3">
+      <!-- 投入金額卡片 -->
+      <div class="light-card rounded-3xl bg-slate-800/80 border border-slate-700/60 p-4 shadow-xl space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center space-x-2">
+            <span class="text-base">⚖️</span>
+            <div>
+              <h3 class="text-sm font-black text-white">發薪再平衡計算機</h3>
+              <p class="text-[10px] text-slate-400">只買不賣！自動把新資金補齊低於目標比例的標的</p>
+            </div>
+          </div>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-500 border border-sky-500/30">免賣出</span>
+        </div>
+
+        <div class="space-y-2">
+          <label class="block text-[11px] font-bold text-slate-400">本次預計投入金額 (NT$)</label>
+          <div class="flex items-center space-x-2">
+            <input type="number" id="rebalanceAmount" value="50000" min="1000" step="1000" oninput="calculateRebalancePlan()" class="w-full bg-slate-950 border border-slate-700 rounded-2xl px-3.5 py-2.5 text-base font-mono font-black text-white focus:outline-none focus:border-sky-500">
+            <span class="text-xs font-bold text-slate-400 whitespace-nowrap">元</span>
+          </div>
+          <div class="flex items-center space-x-1.5 overflow-x-auto custom-scroll pt-0.5">
+            <button type="button" onclick="setRebalanceAmount(10000)" class="px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700/70 text-[11px] font-bold text-slate-300 hover:border-sky-500 active:scale-95 transition whitespace-nowrap">1萬</button>
+            <button type="button" onclick="setRebalanceAmount(30000)" class="px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700/70 text-[11px] font-bold text-slate-300 hover:border-sky-500 active:scale-95 transition whitespace-nowrap">3萬</button>
+            <button type="button" onclick="setRebalanceAmount(50000)" class="px-2.5 py-1 rounded-xl bg-sky-500/15 border border-sky-500/40 text-[11px] font-bold text-sky-500 active:scale-95 transition whitespace-nowrap">5萬</button>
+            <button type="button" onclick="setRebalanceAmount(100000)" class="px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700/70 text-[11px] font-bold text-slate-300 hover:border-sky-500 active:scale-95 transition whitespace-nowrap">10萬</button>
+            <button type="button" onclick="setRebalanceAmount(200000)" class="px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700/70 text-[11px] font-bold text-slate-300 hover:border-sky-500 active:scale-95 transition whitespace-nowrap">20萬</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 目標比例設定卡片 -->
+      <div class="light-card rounded-3xl bg-slate-800/80 border border-slate-700/60 p-4 shadow-xl space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <h4 class="text-xs font-black text-white">🎯 設定理想持股比例</h4>
+            <p class="text-[10px] text-slate-400">可自由調整各標的目標 %（自動儲存在本機）</p>
+          </div>
+          <div class="flex items-center space-x-1.5">
+            <span id="rebalanceSumBadge" class="text-[10px] font-mono font-black px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">合計 100%</span>
+            <button type="button" onclick="normalizeRebalanceTargets()" class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-sky-500/15 text-sky-500 border border-sky-500/30 active:scale-95 transition">歸一化100%</button>
+            <button type="button" onclick="resetRebalanceToCurrent()" class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-slate-900 text-slate-400 border border-slate-700/70 active:scale-95 transition">套用現況</button>
+          </div>
+        </div>
+
+        <div id="rebalanceTargetRows" class="space-y-2">
+          <div class="text-center py-4 text-xs text-slate-500">載入持股資料後將自動帶入...</div>
+        </div>
+      </div>
+
+      <!-- 建議買進清單結果卡片 -->
+      <div class="light-card rounded-3xl bg-slate-800/80 border border-slate-700/60 p-4 shadow-xl space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center space-x-1.5">
+            <span class="text-sm">🦖</span>
+            <h4 class="text-xs font-black text-white">本次買進配置建議</h4>
+          </div>
+          <span id="rebalanceTotalPlannedText" class="text-[11px] font-mono font-bold text-sky-500">投入 NT$ 50,000</span>
+        </div>
+        <div id="rebalancePlanResults" class="space-y-2.5">
+          <div class="text-center py-6 text-xs text-slate-500">設定比例後即時顯示建議買進金額與股數</div>
+        </div>
       </div>
     </div>
 
@@ -583,18 +902,48 @@
     </div>
 
     <!-- ===============================
-         頁籤 3：歷史紀錄面板
+         頁籤 3：歷史紀錄面板 (含 功能 3：搜尋與快速篩選)
          =============================== -->
     <div id="tabContentHistory" class="hidden space-y-3">
+      <!-- 🔎 搜尋與篩選控制列 -->
+      <div class="light-card rounded-3xl bg-slate-800/80 border border-slate-700/60 p-3.5 shadow-lg space-y-2.5">
+        <div class="flex items-center space-x-2">
+          <div class="relative flex-1">
+            <input type="text" id="historySearchInput" oninput="applyHistoryFilters()" placeholder="🔍 搜尋標的代號、市場或日期 (如 0050、2026)..." class="w-full bg-slate-950 border border-slate-700/80 rounded-xl pl-3 pr-8 py-2 text-xs text-white font-mono focus:outline-none focus:border-sky-500">
+            <button type="button" id="historySearchClearBtn" onclick="clearHistorySearchInput()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs p-0.5">✕</button>
+          </div>
+          <select id="historyYearFilter" onchange="applyHistoryFilters()" class="bg-slate-950 border border-slate-700/80 rounded-xl px-2.5 py-2 text-xs font-bold text-sky-500 focus:outline-none focus:border-sky-500 cursor-pointer shrink-0">
+            <option value="ALL">全部年份</option>
+          </select>
+        </div>
+
+        <!-- 交易類別快速膠囊 -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center space-x-1 overflow-x-auto custom-scroll">
+            <button type="button" onclick="setHistoryTypeFilter('ALL')" id="histTypeAll" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-500 border border-sky-500/40 text-[11px] font-bold whitespace-nowrap transition">全部</button>
+            <button type="button" onclick="setHistoryTypeFilter('買進')" id="histTypeBuy" class="px-2.5 py-1 rounded-lg bg-slate-900 text-slate-400 border border-slate-700/60 text-[11px] font-semibold whitespace-nowrap transition">買進</button>
+            <button type="button" onclick="setHistoryTypeFilter('賣出')" id="histTypeSell" class="px-2.5 py-1 rounded-lg bg-slate-900 text-slate-400 border border-slate-700/60 text-[11px] font-semibold whitespace-nowrap transition">賣出</button>
+            <button type="button" onclick="setHistoryTypeFilter('股息再投入')" id="histTypeDiv" class="px-2.5 py-1 rounded-lg bg-slate-900 text-slate-400 border border-slate-700/60 text-[11px] font-semibold whitespace-nowrap transition">股息再投入</button>
+          </div>
+          <button type="button" id="historyResetFilterBtn" onclick="resetHistoryFilters()" class="hidden text-[10px] font-bold text-rose-400 hover:underline whitespace-nowrap shrink-0">清除篩選</button>
+        </div>
+
+        <!-- 篩選區間統計列 -->
+        <div class="flex items-center justify-between pt-2 border-t border-slate-700/40 text-[11px] font-mono">
+          <span id="historyFilterCountText" class="text-slate-400">共 0 筆紀錄</span>
+          <span id="historyFilterSumText" class="font-bold text-sky-500">淨投入 NT$ 0</span>
+        </div>
+      </div>
+
       <div class="flex items-center justify-between px-1">
         <div class="flex items-center space-x-1.5">
-          <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">最近交易紀錄</span>
-          <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700/80 text-emerald-400 font-medium flex items-center space-x-1">
+          <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">交易明細</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700/80 text-sky-500 font-medium flex items-center space-x-1">
             <span>👈</span>
-            <span>向左滑動操作</span>
+            <span>向左滑動編輯/刪除</span>
           </span>
         </div>
-        <button type="button" onclick="loadInitialData()" class="text-xs text-emerald-400 hover:text-emerald-300 flex items-center space-x-1">
+        <button type="button" onclick="loadInitialData()" class="text-xs text-sky-500 hover:text-sky-400 flex items-center space-x-1">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/>
           </svg>
@@ -635,8 +984,8 @@
   </footer>
 
   <!-- 編輯交易紀錄 Modal -->
-  <div id="editModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-t-3xl sm:rounded-3xl p-5 max-w-lg w-full space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+  <div id="editModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-surface bg-slate-900 border border-slate-700 rounded-t-3xl sm:rounded-3xl p-5 max-w-lg w-full space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
       <div class="flex justify-between items-center pb-2 border-b border-slate-800">
         <div class="flex items-center space-x-2">
           <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
@@ -711,8 +1060,8 @@
   </div>
 
   <!-- 確認刪除 Modal -->
-  <div id="deleteModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-3xl p-5 max-w-sm w-full space-y-4 shadow-2xl">
+  <div id="deleteModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="modal-surface bg-slate-900 border border-slate-700 rounded-3xl p-5 max-w-sm w-full space-y-4 shadow-2xl">
       <div class="w-12 h-12 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-400 flex items-center justify-center mx-auto text-xl">
         🗑️
       </div>
@@ -729,14 +1078,39 @@
   </div>
 
   <!-- 設定與安全防護 Modal -->
-  <div id="settingsModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 max-w-sm w-full max-h-[88vh] overflow-y-auto custom-scroll space-y-5 shadow-2xl">
+  <div id="settingsModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="modal-surface bg-slate-900 border border-slate-800 rounded-3xl p-5 max-w-sm w-full max-h-[88vh] overflow-y-auto custom-scroll space-y-5 shadow-2xl">
       <div class="flex justify-between items-center border-b border-slate-800 pb-3">
         <div class="flex items-center space-x-2">
-          <span class="text-base">🛡️</span>
-          <h3 class="text-sm font-bold text-white">連線與安全防護設定</h3>
+          <span class="text-base">🦖</span>
+          <h3 class="text-sm font-bold text-white">外觀、連線與安全設定</h3>
         </div>
         <button type="button" onclick="closeSettings()" class="text-slate-400 hover:text-white text-sm p-1">✕</button>
+      </div>
+
+      <!-- 區塊 0：🎨 哥吉拉外觀主題 & 漲跌顏色設定 -->
+      <div class="space-y-3 border-b border-slate-800 pb-4">
+        <span class="text-xs font-bold text-sky-500">🎨 外觀主題與漲跌慣用色</span>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="themeOptDaylight" onclick="setAppTheme('daylight')" class="py-2 px-2.5 rounded-xl border text-xs font-bold transition flex items-center justify-center space-x-1.5">
+            <span>☀️</span>
+            <span>晴空亮白</span>
+          </button>
+          <button type="button" id="themeOptDark" onclick="setAppTheme('atomic-dark')" class="py-2 px-2.5 rounded-xl border text-xs font-bold transition flex items-center justify-center space-x-1.5">
+            <span>🌙</span>
+            <span>深海覺醒</span>
+          </button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="colorOptTW" onclick="setMarketColorMode('TW')" class="py-2 px-2.5 rounded-xl border text-xs font-bold transition flex items-center justify-center space-x-1">
+            <span>🇹🇼</span>
+            <span>台股紅漲綠跌</span>
+          </button>
+          <button type="button" id="colorOptUS" onclick="setMarketColorMode('US')" class="py-2 px-2.5 rounded-xl border text-xs font-bold transition flex items-center justify-center space-x-1">
+            <span>🇺🇸</span>
+            <span>美股綠漲紅跌</span>
+          </button>
+        </div>
       </div>
 
       <!-- 區塊 1：Google Apps Script 連線與 API 暗號 -->
@@ -828,8 +1202,8 @@
   </div>
 
   <!-- 🎯 目標與複利設定彈窗 Modal -->
-  <div id="goalSettingsModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700/80 rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+  <div id="goalSettingsModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="modal-surface bg-slate-900 border border-slate-700/80 rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-4">
       <div class="flex justify-between items-center border-b border-slate-800 pb-3">
         <div class="flex items-center space-x-2">
           <span class="text-xl">🎯</span>
@@ -1407,12 +1781,113 @@
       }
     }
 
+    // ===============================
+    // 🎨 哥吉拉主題切換 + 台美漲跌色系引擎 (預設：晴空亮白 + 台股紅漲綠跌)
+    // ===============================
+    function getAppTheme() {
+      return localStorage.getItem('INVEST_APP_THEME') || 'daylight';
+    }
+
+    function isTaiwanColorMode() {
+      return (localStorage.getItem('INVEST_COLOR_MODE') || 'TW') === 'TW';
+    }
+
+    function getTrendTextClass(isUp, onHeroCard = false) {
+      const tw = isTaiwanColorMode();
+      const useRed = tw ? isUp : !isUp;
+      if (onHeroCard) {
+        return useRed ? 'text-rose-300' : 'text-emerald-300';
+      }
+      return useRed ? 'text-rose-400' : 'text-emerald-400';
+    }
+
+    function getTrendBadgeClass(isUp, onHeroCard = false) {
+      const tw = isTaiwanColorMode();
+      const useRed = tw ? isUp : !isUp;
+      if (onHeroCard) {
+        return useRed
+          ? 'bg-rose-500/25 text-rose-200 border border-rose-300/40'
+          : 'bg-emerald-500/25 text-emerald-200 border border-emerald-300/40';
+      }
+      return useRed
+        ? 'bg-rose-500/15 text-rose-400 border-rose-500/30'
+        : 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30';
+    }
+
+    function getTrendHex(isUp) {
+      const tw = isTaiwanColorMode();
+      const useRed = tw ? isUp : !isUp;
+      // 在哥吉拉海洋藍主卡片上使用高亮度珊瑚紅 / 亮翡翠綠，視覺清晰有活力
+      return useRed
+        ? { stroke: '#fb7185', fillStart: 'rgba(251, 113, 133, 0.36)', fillEnd: 'rgba(251, 113, 133, 0.0)' }
+        : { stroke: '#34d399', fillStart: 'rgba(52, 211, 153, 0.36)', fillEnd: 'rgba(52, 211, 153, 0.0)' };
+    }
+
+    function refreshThemeAndColorUI() {
+      const theme = getAppTheme();
+      const isTw = isTaiwanColorMode();
+      document.documentElement.setAttribute('data-theme', theme);
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta) themeMeta.setAttribute('content', theme === 'daylight' ? '#e0f2fe' : '#061325');
+
+      const themeIcon = document.getElementById('headerThemeIcon');
+      if (themeIcon) themeIcon.innerText = theme === 'daylight' ? '☀️' : '🌙';
+
+      const heroColorBtn = document.getElementById('heroColorModeBtn');
+      if (heroColorBtn) {
+        heroColorBtn.innerText = isTw ? '🇹🇼 紅漲綠跌' : '🇺🇸 綠漲紅跌';
+      }
+
+      const activeBtnCls = 'py-2 px-2.5 rounded-xl border text-xs font-bold transition flex items-center justify-center space-x-1.5 bg-sky-500/20 text-sky-500 border-sky-500/50';
+      const normalBtnCls = 'py-2 px-2.5 rounded-xl border text-xs font-bold transition flex items-center justify-center space-x-1.5 bg-slate-900 text-slate-400 border-slate-700/70';
+
+      const optLight = document.getElementById('themeOptDaylight');
+      const optDark = document.getElementById('themeOptDark');
+      if (optLight && optDark) {
+        optLight.className = theme === 'daylight' ? activeBtnCls : normalBtnCls;
+        optDark.className = theme === 'atomic-dark' ? activeBtnCls : normalBtnCls;
+      }
+
+      const optTw = document.getElementById('colorOptTW');
+      const optUs = document.getElementById('colorOptUS');
+      if (optTw && optUs) {
+        optTw.className = isTw ? activeBtnCls : normalBtnCls;
+        optUs.className = !isTw ? activeBtnCls : normalBtnCls;
+      }
+    }
+
+    function setAppTheme(theme) {
+      localStorage.setItem('INVEST_APP_THEME', theme);
+      refreshThemeAndColorUI();
+      initOrUpdateChart();
+      showToast(theme === 'daylight' ? '☀️ 已切換「哥吉拉・晴空亮白」主題' : '🌙 已切換「哥吉拉・深海覺醒」主題', 'success');
+    }
+
+    function toggleAppTheme() {
+      const next = getAppTheme() === 'daylight' ? 'atomic-dark' : 'daylight';
+      setAppTheme(next);
+    }
+
+    function setMarketColorMode(mode) {
+      localStorage.setItem('INVEST_COLOR_MODE', mode === 'US' ? 'US' : 'TW');
+      refreshThemeAndColorUI();
+      updateDisplayNumbers();
+      renderHoldings();
+      initOrUpdateChart();
+      showToast(mode === 'US' ? '🇺🇸 已切換「美股綠漲紅跌」' : '🇹🇼 已切換「台股紅漲綠跌」', 'success');
+    }
+
+    function toggleMarketColorMode() {
+      setMarketColorMode(isTaiwanColorMode() ? 'US' : 'TW');
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       const now = new Date();
       const yyyy = now.getFullYear();
       const mm = String(now.getMonth() + 1).padStart(2, '0');
       const dd = String(now.getDate()).padStart(2, '0');
       document.getElementById('date').value = `${yyyy}-${mm}-${dd}`;
+      refreshThemeAndColorUI();
       loadGoalConfig();
       updateSortStatusLabel();
       updateCollapseAllButton();
@@ -1585,6 +2060,7 @@
       const visBtn = document.getElementById('toggleSecretVisBtn');
       if (visBtn) visBtn.innerText = '👁️ 顯示';
       document.getElementById('pinSetupPanel').classList.add('hidden');
+      refreshThemeAndColorUI();
       refreshLockSettingsUI();
       document.getElementById('settingsModal').classList.remove('hidden');
     }
@@ -1702,10 +2178,12 @@
 
       cachedHoldings = data.holdings || [];
       renderHoldings();
+      syncRebalanceHoldings();
 
       cachedRecords = data.recentRecords || [];
-      document.getElementById('historyTabLabel').innerText = `歷史紀錄 (${cachedRecords.length})`;
-      renderHistory(cachedRecords);
+      document.getElementById('historyTabLabel').innerText = `歷史 (${cachedRecords.length})`;
+      populateHistoryYearOptions(cachedRecords);
+      applyHistoryFilters();
 
       if (data.timelineData && Array.isArray(data.timelineData) && data.timelineData.length > 0) {
         cachedTimelineData = data.timelineData;
@@ -1731,6 +2209,8 @@
       isPrivacyMode = !isPrivacyMode;
       updateDisplayNumbers();
       renderHoldings();
+      applyHistoryFilters();
+      calculateRebalancePlan();
     }
 
     const timeframeNames = {
@@ -2024,6 +2504,101 @@
       if (modalHint) {
         modalHint.innerText = `💡 ${currentYear} 今年您已投入 NT$ ${Math.round(actualSavings).toLocaleString()}，已達標年度計畫 (NT$ ${Math.round(plannedSavings).toLocaleString()}) 的 ${savingsRatio.toFixed(1)}%！`;
       }
+
+      renderKaijuMilestones(currentMV, target);
+    }
+
+    // ==============================================================
+    // 🦖🏆 功能 4：哥吉拉財富里程碑進化關卡引擎
+    // ==============================================================
+    function renderKaijuMilestones(currentMV, targetGoal) {
+      const target = targetGoal || 25000000;
+      const defaultMilestones = [
+        { lv: 1, icon: '🥚', name: '怪獸甦醒', amount: 1000000 },
+        { lv: 2, icon: '🦎', name: '幼體成型', amount: 3000000 },
+        { lv: 3, icon: '🌊', name: '深海現身', amount: 5000000 },
+        { lv: 4, icon: '⚡', name: '原子充能', amount: 7000000 },
+        { lv: 5, icon: '🦖', name: '破千萬覺醒', amount: 10000000 },
+        { lv: 6, icon: '💙', name: '放射熱線', amount: 15000000 },
+        { lv: 7, icon: '🔥', name: '紅蓮型態', amount: 20000000 },
+        { lv: 8, icon: '👑', name: '怪獸之王', amount: 25000000 }
+      ];
+
+      const stages = (Math.abs(target - 25000000) < 100000)
+        ? defaultMilestones
+        : [0.04, 0.12, 0.2, 0.28, 0.4, 0.6, 0.8, 1.0].map((ratio, idx) => ({
+            lv: idx + 1,
+            icon: defaultMilestones[idx].icon,
+            name: defaultMilestones[idx].name,
+            amount: Math.round((target * ratio) / 100000) * 100000
+          }));
+
+      let unlockedCount = 0;
+      let currentStage = { lv: 0, icon: '🥚', name: '蛋殼孵育中', amount: 0 };
+      let nextStage = stages[0];
+
+      for (let i = 0; i < stages.length; i++) {
+        if (currentMV >= stages[i].amount) {
+          unlockedCount = i + 1;
+          currentStage = stages[i];
+          nextStage = stages[i + 1] || null;
+        } else {
+          nextStage = stages[i];
+          break;
+        }
+      }
+
+      const iconEl = document.getElementById('kaijuRankIcon');
+      const badgeEl = document.getElementById('kaijuRankBadge');
+      const countEl = document.getElementById('kaijuUnlockedCount');
+      const hintEl = document.getElementById('kaijuNextHint');
+      const pctEl = document.getElementById('kaijuStagePct');
+      const barEl = document.getElementById('kaijuNextBar');
+      const trackEl = document.getElementById('kaijuMilestoneTrack');
+
+      if (iconEl) iconEl.innerText = currentStage.icon;
+      if (badgeEl) badgeEl.innerText = currentStage.lv > 0 ? `Lv.${currentStage.lv} ${currentStage.name}` : currentStage.name;
+      if (countEl) countEl.innerText = `${unlockedCount}/${stages.length}`;
+
+      if (!nextStage) {
+        if (hintEl) hintEl.innerText = '👑 已登頂「怪獸之王」財務自由殿堂！';
+        if (pctEl) pctEl.innerText = '100%';
+        if (barEl) barEl.style.width = '100%';
+      } else {
+        const prevAmt = currentStage.amount || 0;
+        const span = Math.max(1, nextStage.amount - prevAmt);
+        const stagePct = Math.max(0, Math.min(100, ((currentMV - prevAmt) / span) * 100));
+        const diff = Math.max(0, nextStage.amount - currentMV);
+        if (hintEl) {
+          hintEl.innerText = isPrivacyMode
+            ? `下一進化：${nextStage.icon} ${nextStage.name} (還差 ******)`
+            : `距離 ${nextStage.icon} ${nextStage.name} (${formatWan(nextStage.amount)}) 還差 ${formatWan(diff)}`;
+        }
+        if (pctEl) pctEl.innerText = `${stagePct.toFixed(0)}%`;
+        if (barEl) barEl.style.width = `${stagePct.toFixed(1)}%`;
+      }
+
+      if (trackEl) {
+        trackEl.innerHTML = stages.map(s => {
+          const isUnlocked = currentMV >= s.amount;
+          const isNext = nextStage && nextStage.lv === s.lv;
+          const cardCls = isUnlocked
+            ? 'bg-sky-500/15 border-sky-500/50 text-sky-500'
+            : isNext
+              ? 'bg-amber-500/15 border-amber-400/60 text-amber-500 atomic-glow'
+              : 'bg-slate-900/50 border-slate-700/50 text-slate-400 opacity-65';
+          const statusTag = isUnlocked ? '✓' : (isNext ? '▶' : '🔒');
+          return `
+            <div class="shrink-0 px-2.5 py-1.5 rounded-xl border ${cardCls} flex items-center space-x-1.5 transition">
+              <span class="text-sm leading-none">${s.icon}</span>
+              <div class="leading-tight">
+                <div class="text-[10px] font-black whitespace-nowrap">${statusTag} ${formatWan(s.amount)}</div>
+                <div class="text-[9px] font-medium opacity-85 whitespace-nowrap">${s.name}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
     }
 
     function openGoalSettingsModal() {
@@ -2135,25 +2710,23 @@
       if (isAnnualizedMode) {
         // === 方案 B：開啟年化報酬率模式 ===
         if (currentChartMetric === 'RATE') {
-          // 業績模式下，核心大字呈現標準年化複合報酬率 (CAGR)
           if (heroLabel) heroLabel.innerText = `年化複合報酬率 (歷時 ${ann.years} 年 · 複利)`;
           if (heroNum) {
             heroNum.innerText = (isAnnPos ? '+' : '') + ann.cagr.toFixed(2) + '%/年';
-            heroNum.className = `text-3xl font-black tracking-tight font-mono leading-tight ${isAnnPos ? 'text-emerald-400' : 'text-rose-400'}`;
+            heroNum.className = `text-3xl font-black tracking-tight font-mono leading-tight ${getTrendTextClass(isAnnPos, true)}`;
           }
           if (scrubBadge) {
             scrubBadge.innerText = `複利 ${ann.years}Y`;
-            scrubBadge.className = 'text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+            scrubBadge.className = `text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-md ${getTrendBadgeClass(isAnnPos, true)}`;
           }
           if (secLabelL) secLabelL.innerText = '目前總市值';
           if (secValL) secValL.innerText = isPrivacyMode ? 'NT$ ******' : 'NT$ ' + Math.round(cachedTotalMarket).toLocaleString();
           if (secLabelR) secLabelR.innerText = '累計總損益 (總趴數)';
           if (secValR) {
             secValR.innerText = isPrivacyMode ? 'NT$ ******' : `${totalProfit >= 0 ? '+' : ''}NT$ ${Math.round(totalProfit).toLocaleString()} (${totalRate >= 0 ? '+' : ''}${totalRate.toFixed(2)}%)`;
-            secValR.className = 'text-xs font-mono font-bold mt-0.5 ' + (totalProfit >= 0 ? 'text-emerald-400' : 'text-rose-400');
+            secValR.className = 'text-xs font-mono font-bold mt-0.5 ' + getTrendTextClass(totalProfit >= 0, true);
           }
         } else {
-          // 價值 (NT$) 模式下，次要數值區展示年化報酬率
           if (heroLabel) heroLabel.innerText = '全球總資產淨值';
           if (heroNum) {
             heroNum.innerText = isPrivacyMode ? 'NT$ ******' : 'NT$ ' + Math.round(cachedTotalMarket).toLocaleString();
@@ -2161,14 +2734,14 @@
           }
           if (scrubBadge) {
             scrubBadge.innerText = '即時';
-            scrubBadge.className = 'text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+            scrubBadge.className = 'text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-md bg-white/15 text-sky-100 border border-white/25';
           }
           if (secLabelL) secLabelL.innerText = '總投入成本';
           if (secValL) secValL.innerText = isPrivacyMode ? 'NT$ ******' : 'NT$ ' + Math.round(cachedTotalCost).toLocaleString();
           if (secLabelR) secLabelR.innerText = `年化複合報酬率 (${ann.years}Y)`;
           if (secValR) {
             secValR.innerText = (isAnnPos ? '+' : '') + ann.cagr.toFixed(2) + '%/年';
-            secValR.className = 'text-xs font-mono font-bold mt-0.5 ' + (isAnnPos ? 'text-emerald-400' : 'text-rose-400');
+            secValR.className = 'text-xs font-mono font-bold mt-0.5 ' + getTrendTextClass(isAnnPos, true);
           }
         }
         return;
@@ -2176,7 +2749,6 @@
 
       // === 預設累積走勢模式 (日常檢視) ===
       if (currentChartMetric === 'VALUE') {
-        // === 價值 (NT$) 模式 ===
         if (heroLabel) heroLabel.innerText = '全球總資產淨值';
         if (heroNum) {
           heroNum.innerText = isPrivacyMode ? 'NT$ ******' : 'NT$ ' + Math.round(cachedTotalMarket).toLocaleString();
@@ -2184,25 +2756,24 @@
         }
         if (scrubBadge) {
           scrubBadge.innerText = '即時';
-          scrubBadge.className = 'text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+          scrubBadge.className = 'text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-md bg-white/15 text-sky-100 border border-white/25';
         }
         if (secLabelL) secLabelL.innerText = '總投入成本';
         if (secValL) secValL.innerText = isPrivacyMode ? 'NT$ ******' : 'NT$ ' + Math.round(cachedTotalCost).toLocaleString();
         if (secLabelR) secLabelR.innerText = '實際總報酬率';
         if (secValR) {
           secValR.innerText = (totalRate >= 0 ? '+' : '') + totalRate.toFixed(2) + '%';
-          secValR.className = 'text-xs font-mono font-bold mt-0.5 ' + (totalRate >= 0 ? 'text-emerald-400' : 'text-rose-400');
+          secValR.className = 'text-xs font-mono font-bold mt-0.5 ' + getTrendTextClass(totalRate >= 0, true);
         }
       } else {
-        // === 業績 (％) 模式 (直接帶入該週期幾趴！完全對標 IBKR 截圖) ===
         if (heroLabel) heroLabel.innerText = `總回報 ${tfName}`;
         if (heroNum) {
           heroNum.innerText = (isPeriodRatePos ? '+' : '') + stats.periodRate.toFixed(2) + '%';
-          heroNum.className = `text-3xl font-black tracking-tight font-mono leading-tight ${isPeriodRatePos ? 'text-emerald-400' : 'text-rose-400'}`;
+          heroNum.className = `text-3xl font-black tracking-tight font-mono leading-tight ${getTrendTextClass(isPeriodRatePos, true)}`;
         }
         if (scrubBadge) {
           scrubBadge.innerText = '即時';
-          scrubBadge.className = 'text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+          scrubBadge.className = 'text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-md bg-white/15 text-sky-100 border border-white/25';
         }
         if (secLabelL) secLabelL.innerText = '目前總市值';
         if (secValL) secValL.innerText = isPrivacyMode ? 'NT$ ******' : 'NT$ ' + Math.round(cachedTotalMarket).toLocaleString();
@@ -2211,13 +2782,13 @@
           if (secLabelR) secLabelR.innerText = '未實現總損益';
           if (secValR) {
             secValR.innerText = isPrivacyMode ? 'NT$ ******' : (isTotalProfit ? '+' : '') + 'NT$ ' + Math.round(totalProfit).toLocaleString();
-            secValR.className = 'text-xs font-mono font-bold mt-0.5 ' + (isTotalProfit ? 'text-emerald-400' : 'text-rose-400');
+            secValR.className = 'text-xs font-mono font-bold mt-0.5 ' + getTrendTextClass(isTotalProfit, true);
           }
         } else {
           if (secLabelR) secLabelR.innerText = `${tfName}損益變動`;
           if (secValR) {
             secValR.innerText = isPrivacyMode ? 'NT$ ******' : (isPeriodDiffPos ? '+' : '') + 'NT$ ' + Math.round(stats.periodDiff).toLocaleString();
-            secValR.className = 'text-xs font-mono font-bold mt-0.5 ' + (isPeriodDiffPos ? 'text-emerald-400' : 'text-rose-400');
+            secValR.className = 'text-xs font-mono font-bold mt-0.5 ' + getTrendTextClass(isPeriodDiffPos, true);
           }
         }
       }
@@ -2230,11 +2801,11 @@
       currentChartTimeframe = tf;
       const allButtons = document.querySelectorAll('.tf-btn');
       allButtons.forEach(btn => {
-        btn.className = 'tf-btn px-2.5 py-1 rounded-xl text-slate-400 hover:text-white transition whitespace-nowrap';
+        btn.className = 'tf-btn px-2.5 py-1 rounded-xl text-sky-100/75 hover:text-white transition whitespace-nowrap';
       });
       const activeBtn = document.getElementById(`tfBtn-${tf}`);
       if (activeBtn) {
-        activeBtn.className = 'tf-btn px-2.5 py-1 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition whitespace-nowrap';
+        activeBtn.className = 'tf-btn px-2.5 py-1 rounded-xl bg-white/20 text-white border border-white/35 font-black transition whitespace-nowrap';
       }
       updateDisplayNumbers();
       initOrUpdateChart();
@@ -2246,11 +2817,11 @@
       const btnRate = document.getElementById('metricBtnRate');
       if (btnVal && btnRate) {
         if (metric === 'VALUE') {
-          btnVal.className = 'px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg bg-emerald-500 text-slate-950 font-black transition-all text-[11px] sm:text-xs';
-          btnRate.className = 'px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg text-slate-400 hover:text-white transition-all text-[11px] sm:text-xs';
+          btnVal.className = 'px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg bg-sky-400 text-slate-950 font-black transition-all text-[11px] sm:text-xs';
+          btnRate.className = 'px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg text-sky-100/80 hover:text-white transition-all text-[11px] sm:text-xs';
         } else {
-          btnRate.className = 'px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg bg-emerald-500 text-slate-950 font-black transition-all text-[11px] sm:text-xs';
-          btnVal.className = 'px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg text-slate-400 hover:text-white transition-all text-[11px] sm:text-xs';
+          btnRate.className = 'px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg bg-sky-400 text-slate-950 font-black transition-all text-[11px] sm:text-xs';
+          btnVal.className = 'px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg text-sky-100/80 hover:text-white transition-all text-[11px] sm:text-xs';
         }
       }
       updateDisplayNumbers();
@@ -2403,7 +2974,6 @@
         const isPtRatePos = pt.returnRate >= 0;
 
         if (currentChartMetric === 'VALUE') {
-          // === 價值 (NT$) 模式滑動 ===
           if (heroLabel) heroLabel.innerText = `資產市值 · ${dateStr}`;
           if (heroNum) {
             heroNum.innerText = isPrivacyMode ? 'NT$ ******' : 'NT$ ' + Math.round(pt.marketValue).toLocaleString();
@@ -2411,19 +2981,16 @@
           }
           if (scrubBadge) {
             scrubBadge.innerText = `${isUp ? '+' : ''}NT$ ${isPrivacyMode ? '***' : Math.round(periodDiff).toLocaleString()} (${isUp ? '+' : ''}${periodDiffRate.toFixed(1)}%)`;
-            scrubBadge.className = `text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-md ${
-              isUp ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : 'bg-rose-500/15 text-rose-400 border border-rose-500/30'
-            }`;
+            scrubBadge.className = `text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-md ${getTrendBadgeClass(isUp, true)}`;
           }
           if (secLabelL) secLabelL.innerText = '當時累計成本';
           if (secValL) secValL.innerText = isPrivacyMode ? 'NT$ ******' : 'NT$ ' + Math.round(pt.cost).toLocaleString();
           if (secLabelR) secLabelR.innerText = '當時總報酬率';
           if (secValR) {
             secValR.innerText = (isPtRatePos ? '+' : '') + pt.returnRate.toFixed(2) + '%';
-            secValR.className = 'text-xs font-mono font-bold mt-0.5 ' + (isPtRatePos ? 'text-emerald-400' : 'text-rose-400');
+            secValR.className = 'text-xs font-mono font-bold mt-0.5 ' + getTrendTextClass(isPtRatePos, true);
           }
         } else {
-          // === 業績 (%) 模式滑動 (直接帶入該點幾趴！完全對標 IBKR 截圖) ===
           const isLongTerm = (currentChartTimeframe === 'ALL' || currentChartTimeframe === '5Y' || currentChartTimeframe === '10Y');
           const scrubRate = isLongTerm 
             ? pt.returnRate 
@@ -2437,20 +3004,18 @@
           if (heroLabel) heroLabel.innerText = `總回報 · ${dateStr}`;
           if (heroNum) {
             heroNum.innerText = (isScrubRatePos ? '+' : '') + scrubRate.toFixed(2) + '%';
-            heroNum.className = `text-3xl font-black tracking-tight font-mono leading-tight ${isScrubRatePos ? 'text-emerald-400' : 'text-rose-400'}`;
+            heroNum.className = `text-3xl font-black tracking-tight font-mono leading-tight ${getTrendTextClass(isScrubRatePos, true)}`;
           }
           if (scrubBadge) {
             scrubBadge.innerText = (isScrubDiffPos ? '+' : '') + 'NT$ ' + (isPrivacyMode ? '***' : Math.round(scrubDiff).toLocaleString());
-            scrubBadge.className = `text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-md ${
-              isScrubDiffPos ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : 'bg-rose-500/15 text-rose-400 border border-rose-500/30'
-            }`;
+            scrubBadge.className = `text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-md ${getTrendBadgeClass(isScrubDiffPos, true)}`;
           }
           if (secLabelL) secLabelL.innerText = '當時總市值';
           if (secValL) secValL.innerText = isPrivacyMode ? 'NT$ ******' : 'NT$ ' + Math.round(pt.marketValue).toLocaleString();
           if (secLabelR) secLabelR.innerText = isLongTerm ? '當時未實現損益' : '區間損益變動';
           if (secValR) {
             secValR.innerText = isPrivacyMode ? 'NT$ ******' : (isScrubDiffPos ? '+' : '') + 'NT$ ' + Math.round(scrubDiff).toLocaleString();
-            secValR.className = 'text-xs font-mono font-bold mt-0.5 ' + (isScrubDiffPos ? 'text-emerald-400' : 'text-rose-400');
+            secValR.className = 'text-xs font-mono font-bold mt-0.5 ' + getTrendTextClass(isScrubDiffPos, true);
           }
         }
       } else {
@@ -2503,17 +3068,13 @@
       const startVal = dataPoints[0] || 0;
       const endVal = dataPoints[dataPoints.length - 1] || 0;
       const isPositive = endVal >= startVal;
-      const strokeColor = isPositive ? '#10b981' : '#f43f5e';
+      const trendHex = getTrendHex(isPositive);
+      const strokeColor = trendHex.stroke;
 
       const ctx = canvas.getContext('2d');
       const gradient = ctx.createLinearGradient(0, 0, 0, 140);
-      if (isPositive) {
-        gradient.addColorStop(0, 'rgba(16, 185, 129, 0.35)');
-        gradient.addColorStop(1, 'rgba(16, 185, 129, 0.0)');
-      } else {
-        gradient.addColorStop(0, 'rgba(244, 63, 94, 0.35)');
-        gradient.addColorStop(1, 'rgba(244, 63, 94, 0.0)');
-      }
+      gradient.addColorStop(0, trendHex.fillStart);
+      gradient.addColorStop(1, trendHex.fillEnd);
 
       if (chartInstance) {
         chartInstance.destroy();
@@ -2582,7 +3143,7 @@
                 }
               },
               ticks: {
-                color: '#64748b',
+                color: 'rgba(224, 242, 254, 0.85)',
                 font: {
                   family: 'ui-monospace, monospace',
                   size: 9
@@ -2609,39 +3170,411 @@
       canvas.ontouchcancel = scheduleScrubReset;
     }
 
-    // 頁籤切換 (3 個 Tab)
+    // 頁籤切換 (4 個 Tab：持股 / 再平衡 / 記帳 / 歷史)
     function switchTab(tab) {
       if (typeof closeAllSwipes === 'function') closeAllSwipes();
       const hContent = document.getElementById('tabContentHoldings');
+      const rContent = document.getElementById('tabContentRebalance');
       const tContent = document.getElementById('tabContentTrade');
       const histContent = document.getElementById('tabContentHistory');
 
       const bH = document.getElementById('tabBtnHoldings');
+      const bR = document.getElementById('tabBtnRebalance');
       const bT = document.getElementById('tabBtnTrade');
       const bHist = document.getElementById('tabBtnHistory');
       const footer = document.getElementById('mainFooter');
 
-      const activeClass = 'py-2 rounded-xl text-xs font-bold transition-all duration-200 bg-slate-800 text-white shadow-md flex items-center justify-center space-x-1';
-      const normalClass = 'py-2 rounded-xl text-xs font-bold transition-all duration-200 text-slate-400 hover:text-white flex items-center justify-center space-x-1';
+      const activeClass = 'light-tab-active py-2 rounded-xl text-[11px] sm:text-xs font-bold transition-all duration-200 bg-slate-800 text-white shadow-md flex items-center justify-center space-x-1';
+      const normalClass = 'light-tab-normal py-2 rounded-xl text-[11px] sm:text-xs font-bold transition-all duration-200 text-slate-400 hover:text-white flex items-center justify-center space-x-1';
 
-      [hContent, tContent, histContent].forEach(el => el.classList.add('hidden'));
-      bH.className = normalClass;
-      bT.className = normalClass;
-      bHist.className = normalClass;
+      [hContent, rContent, tContent, histContent].forEach(el => { if (el) el.classList.add('hidden'); });
+      [bH, bR, bT, bHist].forEach(btn => { if (btn) btn.className = normalClass; });
 
       if (tab === 'holdings') {
         hContent.classList.remove('hidden');
         bH.className = activeClass;
-        footer.classList.add('hidden'); // 持股頁不顯示記帳送出懸浮列
+        footer.classList.add('hidden');
+      } else if (tab === 'rebalance') {
+        rContent.classList.remove('hidden');
+        bR.className = activeClass;
+        footer.classList.add('hidden');
+        syncRebalanceHoldings();
       } else if (tab === 'trade') {
         tContent.classList.remove('hidden');
         bT.className = activeClass;
-        footer.classList.remove('hidden'); // 記帳頁顯示底部送出列
+        footer.classList.remove('hidden');
       } else if (tab === 'history') {
         histContent.classList.remove('hidden');
         bHist.className = activeClass;
         footer.classList.add('hidden');
+        applyHistoryFilters();
       }
+    }
+
+    // ==============================================================
+    // ⚖️ 功能 1：發薪再平衡計算機引擎 (只買不賣・智慧補齊目標佔比)
+    // ==============================================================
+    let rebalanceTargets = {};
+
+    function loadSavedRebalanceTargets() {
+      try {
+        const raw = localStorage.getItem('INVEST_REBALANCE_TARGETS');
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveRebalanceTargets() {
+      localStorage.setItem('INVEST_REBALANCE_TARGETS', JSON.stringify(rebalanceTargets));
+    }
+
+    function getActiveRebalanceAssets() {
+      return (cachedHoldings || []).filter(h => (h.shares > 0 || h.marketValueTwd > 0) && h.market !== '美金');
+    }
+
+    function syncRebalanceHoldings() {
+      const assets = getActiveRebalanceAssets();
+      const saved = loadSavedRebalanceTargets();
+      const totalMV = assets.reduce((sum, h) => sum + (h.marketValueTwd || 0), 0);
+
+      let hasAnySaved = false;
+      assets.forEach(h => {
+        if (saved[h.ticker] !== undefined) hasAnySaved = true;
+      });
+
+      const nextTargets = {};
+      if (hasAnySaved) {
+        assets.forEach(h => {
+          nextTargets[h.ticker] = Number(saved[h.ticker]) || 0;
+        });
+      } else {
+        // 首次使用：以目前實際持股權重自動初始化（四捨五入至小數 1 位）
+        let sumPct = 0;
+        assets.forEach((h, idx) => {
+          if (idx === assets.length - 1) {
+            nextTargets[h.ticker] = Math.max(0, Number((100 - sumPct).toFixed(1)));
+          } else {
+            const w = totalMV > 0 ? Number(((h.marketValueTwd / totalMV) * 100).toFixed(1)) : 0;
+            nextTargets[h.ticker] = w;
+            sumPct += w;
+          }
+        });
+      }
+      rebalanceTargets = nextTargets;
+      renderRebalanceTargetRows();
+      calculateRebalancePlan();
+    }
+
+    function setRebalanceAmount(amt) {
+      const el = document.getElementById('rebalanceAmount');
+      if (el) el.value = amt;
+      calculateRebalancePlan();
+    }
+
+    function updateRebalanceTarget(ticker, val) {
+      rebalanceTargets[ticker] = Math.max(0, Math.min(100, parseFloat(val) || 0));
+      saveRebalanceTargets();
+      updateRebalanceSumBadge();
+      calculateRebalancePlan();
+    }
+
+    function normalizeRebalanceTargets() {
+      const keys = Object.keys(rebalanceTargets);
+      const total = keys.reduce((s, k) => s + (Number(rebalanceTargets[k]) || 0), 0);
+      if (total <= 0) {
+        resetRebalanceToCurrent();
+        return;
+      }
+      let running = 0;
+      keys.forEach((k, idx) => {
+        if (idx === keys.length - 1) {
+          rebalanceTargets[k] = Math.max(0, Number((100 - running).toFixed(1)));
+        } else {
+          const norm = Number(((rebalanceTargets[k] / total) * 100).toFixed(1));
+          rebalanceTargets[k] = norm;
+          running += norm;
+        }
+      });
+      saveRebalanceTargets();
+      renderRebalanceTargetRows();
+      calculateRebalancePlan();
+      showToast('已自動歸一化目標比例合計為 100%！', 'success');
+    }
+
+    function resetRebalanceToCurrent() {
+      const assets = getActiveRebalanceAssets();
+      const totalMV = assets.reduce((sum, h) => sum + (h.marketValueTwd || 0), 0);
+      let running = 0;
+      const next = {};
+      assets.forEach((h, idx) => {
+        if (idx === assets.length - 1) {
+          next[h.ticker] = Math.max(0, Number((100 - running).toFixed(1)));
+        } else {
+          const w = totalMV > 0 ? Number(((h.marketValueTwd / totalMV) * 100).toFixed(1)) : 0;
+          next[h.ticker] = w;
+          running += w;
+        }
+      });
+      rebalanceTargets = next;
+      saveRebalanceTargets();
+      renderRebalanceTargetRows();
+      calculateRebalancePlan();
+      showToast('已套用目前持股實際佔比', 'success');
+    }
+
+    function updateRebalanceSumBadge() {
+      const badge = document.getElementById('rebalanceSumBadge');
+      if (!badge) return;
+      const sum = Object.values(rebalanceTargets).reduce((a, b) => a + (Number(b) || 0), 0);
+      const rounded = Number(sum.toFixed(1));
+      badge.innerText = `合計 ${rounded}%`;
+      if (Math.abs(rounded - 100) <= 0.2) {
+        badge.className = 'text-[10px] font-mono font-black px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+      } else {
+        badge.className = 'text-[10px] font-mono font-black px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/40';
+      }
+    }
+
+    function renderRebalanceTargetRows() {
+      const container = document.getElementById('rebalanceTargetRows');
+      if (!container) return;
+      const assets = getActiveRebalanceAssets();
+      if (assets.length === 0) {
+        container.innerHTML = '<div class="text-center py-4 text-xs text-slate-500">目前尚無有效持股部位可配置</div>';
+        return;
+      }
+      const totalMV = assets.reduce((s, h) => s + (h.marketValueTwd || 0), 0);
+
+      container.innerHTML = assets.map(h => {
+        const curPct = totalMV > 0 ? ((h.marketValueTwd / totalMV) * 100) : 0;
+        const tgtPct = rebalanceTargets[h.ticker] !== undefined ? rebalanceTargets[h.ticker] : Number(curPct.toFixed(1));
+        const gap = tgtPct - curPct;
+        const gapText = gap > 0.3
+          ? `<span class="text-sky-500 font-bold">低配 -${gap.toFixed(1)}%</span>`
+          : gap < -0.3
+            ? `<span class="text-amber-400 font-bold">超配 +${Math.abs(gap).toFixed(1)}%</span>`
+            : `<span class="text-emerald-400 font-bold">平衡</span>`;
+
+        return `
+          <div class="light-subbox flex items-center justify-between px-3 py-2 rounded-2xl bg-slate-950/60 border border-slate-800/80 gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center space-x-1.5">
+                <span class="font-mono font-black text-xs text-white">${h.ticker}</span>
+                <span class="text-[9px] text-slate-400">${h.market}</span>
+              </div>
+              <div class="text-[10px] text-slate-400 font-mono">現佔 ${curPct.toFixed(1)}% · ${gapText}</div>
+            </div>
+            <div class="flex items-center space-x-1 shrink-0">
+              <span class="text-[10px] text-slate-400">目標</span>
+              <input type="number" step="0.5" min="0" max="100" value="${tgtPct}" onchange="updateRebalanceTarget('${h.ticker}', this.value)" oninput="updateRebalanceTarget('${h.ticker}', this.value)" class="w-16 bg-slate-900 border border-slate-700 rounded-xl px-2 py-1 text-right font-mono font-bold text-xs text-white focus:outline-none focus:border-sky-500">
+              <span class="text-[11px] text-slate-400 font-mono">%</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      updateRebalanceSumBadge();
+    }
+
+    function calculateRebalancePlan() {
+      const resultBox = document.getElementById('rebalancePlanResults');
+      const totalTxt = document.getElementById('rebalanceTotalPlannedText');
+      if (!resultBox) return;
+
+      const addAmt = Math.max(0, parseFloat(document.getElementById('rebalanceAmount')?.value) || 0);
+      if (totalTxt) {
+        totalTxt.innerText = isPrivacyMode ? '投入 NT$ ****' : `投入 NT$ ${Math.round(addAmt).toLocaleString()}`;
+      }
+
+      const assets = getActiveRebalanceAssets();
+      if (assets.length === 0) {
+        resultBox.innerHTML = '<div class="text-center py-5 text-xs text-slate-500">尚無持股資料</div>';
+        return;
+      }
+      if (addAmt <= 0) {
+        resultBox.innerHTML = '<div class="text-center py-5 text-xs text-slate-500">請輸入大於 0 的預計投入金額</div>';
+        return;
+      }
+
+      const rawSum = assets.reduce((s, h) => s + (Number(rebalanceTargets[h.ticker]) || 0), 0);
+      if (rawSum <= 0) {
+        resultBox.innerHTML = '<div class="text-center py-5 text-xs text-amber-400">請至少為一檔標的設定大於 0% 的目標比例</div>';
+        return;
+      }
+
+      const currentTotalMV = assets.reduce((s, h) => s + (h.marketValueTwd || 0), 0);
+      const newTotalMV = currentTotalMV + addAmt;
+
+      // 計算每個標的相對於「投入後總資產」的缺口 (只買不賣)
+      const items = assets.map(h => {
+        const normWeight = (Number(rebalanceTargets[h.ticker]) || 0) / rawSum;
+        const idealNewVal = newTotalMV * normWeight;
+        const deficit = Math.max(0, idealNewVal - (h.marketValueTwd || 0));
+        return { h, normWeight, deficit };
+      });
+
+      const totalDeficit = items.reduce((s, it) => s + it.deficit, 0);
+      const plans = items.map(it => {
+        const buyTwd = totalDeficit > 0
+          ? addAmt * (it.deficit / totalDeficit)
+          : addAmt * it.normWeight;
+        const rate = it.h.market === '台股' ? 1 : currentUsdRate;
+        const priceTwd = (it.h.price || 0) * rate;
+        const estShares = priceTwd > 0 ? (buyTwd / priceTwd) : 0;
+        const curPct = currentTotalMV > 0 ? (it.h.marketValueTwd / currentTotalMV) * 100 : 0;
+        const afterPct = newTotalMV > 0 ? ((it.h.marketValueTwd + buyTwd) / newTotalMV) * 100 : 0;
+        return {
+          h: it.h,
+          buyTwd,
+          estShares,
+          curPct,
+          afterPct,
+          targetPct: it.normWeight * 100
+        };
+      }).filter(p => p.buyTwd >= 100).sort((a, b) => b.buyTwd - a.buyTwd);
+
+      if (plans.length === 0) {
+        resultBox.innerHTML = '<div class="text-center py-5 text-xs text-slate-400">所有配置已高度平衡</div>';
+        return;
+      }
+
+      resultBox.innerHTML = plans.map(p => {
+        const shareStr = p.h.market === '台股'
+          ? `${Math.floor(p.estShares).toLocaleString()} 股`
+          : `${p.estShares.toFixed(2)} 股`;
+        const buyStr = isPrivacyMode ? 'NT$ ****' : `NT$ ${Math.round(p.buyTwd).toLocaleString()}`;
+        const shareValForTrade = p.h.market === '台股' ? Math.floor(p.estShares) : Number(p.estShares.toFixed(2));
+        return `
+          <div class="light-subbox p-3 rounded-2xl bg-slate-950/60 border border-slate-800/80 flex items-center justify-between gap-2">
+            <div class="space-y-0.5 min-w-0">
+              <div class="flex items-center space-x-1.5">
+                <span class="font-mono font-black text-sm text-white">${p.h.ticker}</span>
+                <span class="text-[10px] px-1.5 py-0.2 rounded-md bg-sky-500/15 text-sky-500 border border-sky-500/30 font-mono font-bold">約 ${shareStr}</span>
+              </div>
+              <div class="text-[10px] text-slate-400 font-mono">
+                佔比 ${p.curPct.toFixed(1)}% ➔ <span class="text-sky-500 font-bold">${p.afterPct.toFixed(1)}%</span> (目標 ${p.targetPct.toFixed(1)}%)
+              </div>
+            </div>
+            <div class="text-right shrink-0 space-y-1">
+              <div class="font-mono font-black text-sm text-sky-500">${buyStr}</div>
+              <button type="button" onclick="quickTradeFromRebalance('${p.h.ticker}', '${p.h.market}', ${p.h.price || 0}, ${shareValForTrade})" class="px-2.5 py-1 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-500 border border-sky-500/30 text-[10px] font-bold active:scale-95 transition">
+                帶入記帳 →
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function quickTradeFromRebalance(ticker, market, price, estShares) {
+      selectTicker(ticker, market, market === '台股' ? 1 : currentUsdRate);
+      setType('買進');
+      if (price > 0) document.getElementById('price').value = price;
+      if (estShares > 0) document.getElementById('shares').value = estShares;
+      switchTab('trade');
+      calculatePreview();
+      showToast(`已帶入 ${ticker} 建議買進部位至記帳頁`, 'success');
+    }
+
+    // ==============================================================
+    // 🔎 功能 3：歷史交易搜尋與快速篩選引擎
+    // ==============================================================
+    let activeHistoryTypeFilter = 'ALL';
+
+    function populateHistoryYearOptions(records) {
+      const sel = document.getElementById('historyYearFilter');
+      if (!sel) return;
+      const prev = sel.value || 'ALL';
+      const years = new Set();
+      (records || []).forEach(r => {
+        const m = String(r.date || '').match(/^(\d{4})/);
+        if (m) years.add(m[1]);
+      });
+      const sorted = Array.from(years).sort((a, b) => Number(b) - Number(a));
+      sel.innerHTML = '<option value="ALL">全部年份</option>' +
+        sorted.map(y => `<option value="${y}">${y} 年</option>`).join('');
+      if (prev !== 'ALL' && sorted.includes(prev)) {
+        sel.value = prev;
+      }
+    }
+
+    function setHistoryTypeFilter(type) {
+      activeHistoryTypeFilter = type;
+      const map = {
+        'ALL': 'histTypeAll',
+        '買進': 'histTypeBuy',
+        '賣出': 'histTypeSell',
+        '股息再投入': 'histTypeDiv'
+      };
+      Object.keys(map).forEach(k => {
+        const el = document.getElementById(map[k]);
+        if (!el) return;
+        if (k === type) {
+          el.className = 'px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-500 border border-sky-500/40 text-[11px] font-bold whitespace-nowrap transition';
+        } else {
+          el.className = 'px-2.5 py-1 rounded-lg bg-slate-900 text-slate-400 border border-slate-700/60 text-[11px] font-semibold whitespace-nowrap transition';
+        }
+      });
+      applyHistoryFilters();
+    }
+
+    function clearHistorySearchInput() {
+      const inp = document.getElementById('historySearchInput');
+      if (inp) inp.value = '';
+      applyHistoryFilters();
+    }
+
+    function resetHistoryFilters() {
+      const inp = document.getElementById('historySearchInput');
+      const yr = document.getElementById('historyYearFilter');
+      if (inp) inp.value = '';
+      if (yr) yr.value = 'ALL';
+      setHistoryTypeFilter('ALL');
+    }
+
+    function applyHistoryFilters() {
+      const q = (document.getElementById('historySearchInput')?.value || '').trim().toLowerCase();
+      const yr = document.getElementById('historyYearFilter')?.value || 'ALL';
+      const clearBtn = document.getElementById('historySearchClearBtn');
+      const resetBtn = document.getElementById('historyResetFilterBtn');
+      const countEl = document.getElementById('historyFilterCountText');
+      const sumEl = document.getElementById('historyFilterSumText');
+
+      if (clearBtn) {
+        if (q) clearBtn.classList.remove('hidden');
+        else clearBtn.classList.add('hidden');
+      }
+
+      const isFiltering = !!(q || yr !== 'ALL' || activeHistoryTypeFilter !== 'ALL');
+      if (resetBtn) {
+        if (isFiltering) resetBtn.classList.remove('hidden');
+        else resetBtn.classList.add('hidden');
+      }
+
+      const filtered = (cachedRecords || []).filter(r => {
+        if (yr !== 'ALL' && !String(r.date || '').startsWith(yr)) return false;
+        if (activeHistoryTypeFilter !== 'ALL' && r.type !== activeHistoryTypeFilter) return false;
+        if (q) {
+          const hay = `${r.ticker || ''} ${r.market || ''} ${r.date || ''} ${r.type || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const netSum = filtered.reduce((acc, r) => acc + (Number(r.twdCost) || 0), 0);
+      if (countEl) {
+        countEl.innerText = isFiltering
+          ? `符合 ${filtered.length} / ${(cachedRecords || []).length} 筆`
+          : `共 ${filtered.length} 筆紀錄`;
+      }
+      if (sumEl) {
+        sumEl.innerText = isPrivacyMode
+          ? '淨投入 NT$ ******'
+          : `淨投入 NT$ ${Math.round(netSum).toLocaleString()}`;
+      }
+
+      renderHistory(filtered);
     }
 
     // ===============================
@@ -2985,9 +3918,9 @@
 
       container.innerHTML = list.map(h => {
         const isProfit = h.profitTwd >= 0;
-        const profitColor = isProfit ? 'text-emerald-400' : 'text-rose-400';
+        const profitColor = getTrendTextClass(isProfit, false);
         const profitSign = isProfit ? '+' : '';
-        const badgeColor = isProfit ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-rose-500/10 text-rose-400 border-rose-500/20';
+        const badgeColor = getTrendBadgeClass(isProfit, false);
 
         let marketBadge = 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20';
         if (h.market === '英股') marketBadge = 'bg-blue-500/10 text-blue-400 border-blue-500/20';
