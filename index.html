@@ -67,9 +67,113 @@
       box-shadow: 0 20px 25px -5px rgba(16, 185, 129, 0.25), 0 8px 10px -6px rgba(16, 185, 129, 0.25) !important;
       z-index: 50 !important;
     }
+    /* 安全鎖啟動前防閃現：確保未解鎖前完全遮蔽資產畫面 */
+    html.is-app-locked header,
+    html.is-app-locked main,
+    html.is-app-locked nav {
+      visibility: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+    @keyframes lockShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .animate-lock-shake {
+      animation: lockShake 0.35s ease-in-out;
+    }
   </style>
+  <script>
+    // 頁面渲染前同步檢查是否需要上鎖，避免總資產數字閃現
+    (function preCheckAppLock() {
+      try {
+        const enabled = localStorage.getItem('INVEST_LOCK_ENABLED') === 'true';
+        const hasPin = !!localStorage.getItem('INVEST_LOCK_PIN_HASH');
+        if (!enabled || !hasPin) return;
+        const manualLocked = localStorage.getItem('INVEST_LOCK_MANUAL') === 'true';
+        const timeoutSec = parseInt(localStorage.getItem('INVEST_LOCK_TIMEOUT') || '300', 10);
+        const lastActive = parseInt(localStorage.getItem('INVEST_LOCK_LAST_ACTIVE') || '0', 10);
+        const elapsedSec = lastActive > 0 ? (Date.now() - lastActive) / 1000 : Infinity;
+        if (manualLocked || timeoutSec === 0 || elapsedSec >= timeoutSec) {
+          document.documentElement.classList.add('is-app-locked');
+        }
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body class="min-h-screen flex flex-col justify-between selection:bg-emerald-500/30">
+
+  <!-- ===============================
+       背景切換隱私遮罩（防多工預覽偷看）
+       =============================== -->
+  <div id="privacyVeil" class="fixed inset-0 z-[95] bg-[#090d16]/95 backdrop-blur-2xl hidden flex items-center justify-center">
+    <div class="text-center space-y-3">
+      <div class="w-16 h-16 mx-auto rounded-3xl overflow-hidden border border-emerald-500/30 shadow-2xl shadow-emerald-500/20">
+        <img src="./apple-touch-icon.png" alt="App Icon" class="w-full h-full object-cover">
+      </div>
+      <p class="text-xs text-slate-400 font-medium tracking-wider">隱私保護中</p>
+    </div>
+  </div>
+
+  <!-- ===============================
+       全螢幕安全鎖定畫面 (PIN 碼 + Face ID)
+       =============================== -->
+  <div id="appLockOverlay" class="fixed inset-0 z-[100] bg-[#090d16] hidden flex flex-col items-center justify-between px-6 safe-top safe-bottom">
+    <div class="absolute inset-0 overflow-hidden pointer-events-none">
+      <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl"></div>
+    </div>
+
+    <!-- 上半部：圖示、狀態與 PIN 圓點 -->
+    <div class="relative z-10 w-full max-w-xs flex flex-col items-center pt-8 sm:pt-10 space-y-4">
+      <div class="w-16 h-16 rounded-3xl overflow-hidden border border-emerald-500/40 shadow-2xl shadow-emerald-500/20">
+        <img id="lockAppIcon" src="./apple-touch-icon.png" alt="App Icon" class="w-full h-full object-cover">
+      </div>
+      <div class="text-center space-y-1">
+        <div class="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[10px] font-bold">
+          <span>🔒</span>
+          <span>安全鎖已啟用</span>
+        </div>
+        <h2 class="text-lg font-bold text-white tracking-tight pt-1">請解鎖指數投資</h2>
+        <p id="lockSubtitle" class="text-xs text-slate-400">請輸入 PIN 碼或使用生物辨識</p>
+      </div>
+
+      <!-- PIN 圓點指示器 -->
+      <div id="lockPinDots" class="flex items-center justify-center space-x-3.5 py-3"></div>
+
+      <!-- 錯誤或冷卻提示 -->
+      <p id="lockErrorMsg" class="text-xs text-rose-400 font-medium min-h-[18px] text-center"></p>
+
+      <!-- Face ID / 生物辨識主按鈕 (有綁定時顯示) -->
+      <button type="button" id="lockBiometricBtn" onclick="unlockWithBiometric()" class="hidden w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-black text-sm shadow-lg shadow-emerald-500/25 active:scale-95 transition flex items-center justify-center space-x-2">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 3H5a2 2 0 00-2 2v2m14-4h2a2 2 0 012 2v2M7 21H5a2 2 0 01-2-2v-2m14 4h2a2 2 0 002-2v-2M9 9h.01M15 9h.01M12 10v3m-3 3c1 .8 2 1.2 3 1.2s2-.4 3-1.2"/>
+        </svg>
+        <span>使用 Face ID / 生物辨識解鎖</span>
+      </button>
+    </div>
+
+    <!-- 中下半部：觸控數字鍵盤 -->
+    <div class="relative z-10 w-full max-w-[270px] space-y-3 pb-4">
+      <div class="grid grid-cols-3 gap-3">
+        <button type="button" onclick="appendLockPinDigit('1')" class="h-14 rounded-2xl bg-slate-800/80 hover:bg-slate-700/80 active:scale-95 border border-slate-700/60 text-xl font-bold text-white transition">1</button>
+        <button type="button" onclick="appendLockPinDigit('2')" class="h-14 rounded-2xl bg-slate-800/80 hover:bg-slate-700/80 active:scale-95 border border-slate-700/60 text-xl font-bold text-white transition">2</button>
+        <button type="button" onclick="appendLockPinDigit('3')" class="h-14 rounded-2xl bg-slate-800/80 hover:bg-slate-700/80 active:scale-95 border border-slate-700/60 text-xl font-bold text-white transition">3</button>
+        <button type="button" onclick="appendLockPinDigit('4')" class="h-14 rounded-2xl bg-slate-800/80 hover:bg-slate-700/80 active:scale-95 border border-slate-700/60 text-xl font-bold text-white transition">4</button>
+        <button type="button" onclick="appendLockPinDigit('5')" class="h-14 rounded-2xl bg-slate-800/80 hover:bg-slate-700/80 active:scale-95 border border-slate-700/60 text-xl font-bold text-white transition">5</button>
+        <button type="button" onclick="appendLockPinDigit('6')" class="h-14 rounded-2xl bg-slate-800/80 hover:bg-slate-700/80 active:scale-95 border border-slate-700/60 text-xl font-bold text-white transition">6</button>
+        <button type="button" onclick="appendLockPinDigit('7')" class="h-14 rounded-2xl bg-slate-800/80 hover:bg-slate-700/80 active:scale-95 border border-slate-700/60 text-xl font-bold text-white transition">7</button>
+        <button type="button" onclick="appendLockPinDigit('8')" class="h-14 rounded-2xl bg-slate-800/80 hover:bg-slate-700/80 active:scale-95 border border-slate-700/60 text-xl font-bold text-white transition">8</button>
+        <button type="button" onclick="appendLockPinDigit('9')" class="h-14 rounded-2xl bg-slate-800/80 hover:bg-slate-700/80 active:scale-95 border border-slate-700/60 text-xl font-bold text-white transition">9</button>
+        <button type="button" onclick="clearLockPinInput()" class="h-14 rounded-2xl bg-slate-900/70 hover:bg-slate-800 active:scale-95 border border-slate-800 text-xs font-bold text-slate-400 transition">清除</button>
+        <button type="button" onclick="appendLockPinDigit('0')" class="h-14 rounded-2xl bg-slate-800/80 hover:bg-slate-700/80 active:scale-95 border border-slate-700/60 text-xl font-bold text-white transition">0</button>
+        <button type="button" onclick="backspaceLockPinDigit()" class="h-14 rounded-2xl bg-slate-900/70 hover:bg-slate-800 active:scale-95 border border-slate-800 text-base font-bold text-slate-300 transition">⌫</button>
+      </div>
+      <div class="text-center pt-1">
+        <button type="button" onclick="forgotPinResetLocal()" class="text-[11px] text-slate-500 hover:text-slate-300 underline underline-offset-2">忘記 PIN 碼？清除本機設定重置</button>
+      </div>
+    </div>
+  </div>
 
   <!-- ===============================
        頂部 App Bar
@@ -90,8 +194,13 @@
         </div>
       </div>
 
-      <!-- 右側：設定與匯率標籤 -->
-      <div class="flex items-center space-x-2">
+      <!-- 右側：快速鎖定、設定與匯率標籤 -->
+      <div class="flex items-center space-x-1.5 sm:space-x-2">
+        <button type="button" id="headerLockBtn" onclick="lockAppManually()" title="立即上鎖" class="hidden text-emerald-400 hover:text-emerald-300 p-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+          </svg>
+        </button>
         <button type="button" onclick="openSettings()" class="text-slate-400 hover:text-white p-1.5 rounded-xl bg-slate-800/60 border border-slate-700/60 active:scale-95 transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
@@ -610,7 +719,7 @@
       <div class="text-center space-y-1">
         <h3 class="text-sm font-bold text-white">確定要刪除這筆交易嗎？</h3>
         <p id="deleteModalDesc" class="text-xs text-slate-400 font-mono leading-relaxed">--</p>
-        <p class="text-[10px] text-rose-400/80">此動作將同步從 Google 試算表中永久刪除該列。</p>
+        <p class="text-[10px] text-amber-400/90">刪除前系統會自動將原紀錄備份至「系統異動備份」工作表。</p>
       </div>
       <div class="flex space-x-2">
         <button type="button" onclick="closeDeleteModal()" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300">取消</button>
@@ -619,23 +728,101 @@
     </div>
   </div>
 
-  <!-- 設定 Google 網址 Modal -->
+  <!-- 設定與安全防護 Modal -->
   <div id="settingsModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 max-w-sm w-full space-y-4 shadow-2xl">
-      <div class="flex justify-between items-center">
-        <h3 class="text-sm font-bold text-white">Google 試算表連線設定</h3>
-        <button type="button" onclick="closeSettings()" class="text-slate-400 hover:text-white text-sm">✕</button>
+    <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 max-w-sm w-full max-h-[88vh] overflow-y-auto custom-scroll space-y-5 shadow-2xl">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+        <div class="flex items-center space-x-2">
+          <span class="text-base">🛡️</span>
+          <h3 class="text-sm font-bold text-white">連線與安全防護設定</h3>
+        </div>
+        <button type="button" onclick="closeSettings()" class="text-slate-400 hover:text-white text-sm p-1">✕</button>
       </div>
-      <p class="text-xs text-slate-400 leading-relaxed">
-        請貼上您的 Google Apps Script 網頁應用程式網址（結尾為 /exec）。設定後將永久儲存在本機。
-      </p>
-      <div>
-        <label class="block text-[11px] text-slate-400 mb-1">Apps Script 網址</label>
-        <input type="text" id="apiInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-emerald-500">
+
+      <!-- 區塊 1：Google Apps Script 連線與 API 暗號 -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-emerald-400">☁️ 後端試算表連線（第 1 層防護）</span>
+        </div>
+        <p class="text-[11px] text-slate-400 leading-relaxed">
+          網址與 API 暗號只會儲存在您這支手機的瀏覽器本機空間，絕不上傳至 GitHub。
+        </p>
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Apps Script 網址（結尾為 /exec）</label>
+          <input type="text" id="apiInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-emerald-500">
+        </div>
+        <div>
+          <div class="flex justify-between items-center mb-1">
+            <label class="block text-[11px] text-slate-400">API 安全暗號 (API_SECRET)</label>
+            <button type="button" id="toggleSecretVisBtn" onclick="toggleApiSecretVisibility()" class="text-[10px] text-slate-400 hover:text-emerald-400">👁️ 顯示</button>
+          </div>
+          <input type="password" id="apiSecretInput" placeholder="輸入後端指令碼屬性設定的暗號" autocomplete="off" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-emerald-500">
+        </div>
+        <button type="button" id="saveSettingsBtn" onclick="saveSettings()" class="w-full py-2.5 rounded-xl text-xs font-black bg-emerald-500 hover:brightness-110 active:scale-95 text-slate-950 transition shadow-lg shadow-emerald-500/20">測試暗號並儲存連線</button>
       </div>
-      <div class="flex space-x-2">
-        <button type="button" onclick="closeSettings()" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300">取消</button>
-        <button type="button" onclick="saveSettings()" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950 font-bold">儲存連線</button>
+
+      <!-- 區塊 2：應用程式智慧鎖 (PIN + Face ID) -->
+      <div class="border-t border-slate-800 pt-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold text-white">🔐 應用程式安全鎖（第 2 層防偷看）</p>
+            <p class="text-[10px] text-slate-400 mt-0.5">關閉此鎖不會影響後端 API 暗號保護</p>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" id="lockEnabledToggle" onchange="handleLockToggleChange()" class="sr-only peer">
+            <div class="w-10 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
+          </label>
+        </div>
+
+        <div id="lockConfigSection" class="space-y-3 bg-slate-950/70 border border-slate-800/90 rounded-2xl p-3.5">
+          <!-- 自動上鎖間隔 -->
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">離開後自動上鎖時間</label>
+            <select id="lockTimeoutSelect" onchange="saveLockTimeout()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
+              <option value="0">每次離開立即上鎖</option>
+              <option value="60">1 分鐘後自動上鎖</option>
+              <option value="300" selected>5 分鐘後自動上鎖（推薦）</option>
+              <option value="900">15 分鐘後自動上鎖</option>
+              <option value="1800">30 分鐘後自動上鎖</option>
+            </select>
+          </div>
+
+          <!-- PIN 碼設定區 -->
+          <div class="border-t border-slate-800/80 pt-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span id="pinStatusText" class="text-[11px] text-slate-300 font-medium">尚未設定解鎖 PIN 碼</span>
+              <button type="button" id="btnTogglePinSetup" onclick="togglePinSetupPanel()" class="text-[11px] text-emerald-400 hover:underline font-bold">設定 PIN 碼</button>
+            </div>
+            <div id="pinSetupPanel" class="hidden space-y-2 pt-1">
+              <input type="password" inputmode="numeric" maxlength="6" id="inputNewPin" placeholder="輸入 4~6 位數字 PIN 碼" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-mono tracking-widest focus:outline-none focus:border-emerald-500">
+              <input type="password" inputmode="numeric" maxlength="6" id="inputConfirmPin" placeholder="再次輸入以確認 PIN 碼" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-mono tracking-widest focus:outline-none focus:border-emerald-500">
+              <button type="button" id="btnSavePin" onclick="saveNewPin()" class="w-full py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-emerald-500/30 transition">儲存 PIN 碼</button>
+            </div>
+          </div>
+
+          <!-- Face ID / 生物辨識區 -->
+          <div class="border-t border-slate-800/80 pt-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span id="biometricStatusText" class="text-[11px] text-slate-300 font-medium">Face ID / 指紋：尚未綁定</span>
+            </div>
+            <p id="biometricHintText" class="text-[10px] text-slate-400 leading-relaxed">
+              綁定後，鎖定時輕點一下即可呼叫手機原生 Face ID 或指紋解鎖。
+            </p>
+            <div class="flex space-x-2">
+              <button type="button" id="btnBindBiometric" onclick="registerBiometric()" class="flex-1 py-2 rounded-xl text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25 transition">綁定 Face ID / 指紋</button>
+              <button type="button" id="btnUnbindBiometric" onclick="unbindBiometric()" class="hidden px-3 py-2 rounded-xl text-xs font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30 hover:bg-rose-500/25 transition">解除綁定</button>
+            </div>
+          </div>
+
+          <!-- 立即上鎖按鈕 -->
+          <div class="border-t border-slate-800/80 pt-2">
+            <button type="button" id="btnLockNow" onclick="lockAppManually()" class="hidden w-full py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 transition">🔒 立即測試上鎖</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-1">
+        <button type="button" onclick="closeSettings()" class="w-full py-2.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:text-white transition">關閉設定</button>
       </div>
     </div>
   </div>
@@ -763,6 +950,13 @@
     }
 
     let GAS_API_URL = localStorage.getItem('INVEST_GAS_API_URL') || '';
+    let GAS_API_SECRET = localStorage.getItem('INVEST_GAS_API_SECRET') || '';
+
+    // === 安全鎖狀態 (PIN 碼 + Face ID + 智慧自動上鎖) ===
+    let isAppLockedState = document.documentElement.classList.contains('is-app-locked');
+    let hasLoadedInitialData = false;
+    let lockPinBuffer = '';
+    let lockCooldownTimer = null;
 
     let currentType = '買進';
     let editCurrentType = '買進';
@@ -784,6 +978,435 @@
     let chartInstance = null;
     let scrubResetTimer = null;
 
+    // ===============================
+    // 安全工具：PIN 雜湊、WebAuthn Face ID、自動上鎖
+    // ===============================
+    function isLockEnabled() {
+      return localStorage.getItem('INVEST_LOCK_ENABLED') === 'true' && !!localStorage.getItem('INVEST_LOCK_PIN_HASH');
+    }
+
+    function getLockPinLength() {
+      const len = parseInt(localStorage.getItem('INVEST_LOCK_PIN_LEN') || '4', 10);
+      return (len >= 4 && len <= 6) ? len : 4;
+    }
+
+    function getLockTimeoutSec() {
+      const val = parseInt(localStorage.getItem('INVEST_LOCK_TIMEOUT') || '300', 10);
+      return isNaN(val) ? 300 : val;
+    }
+
+    function isBiometricSupported() {
+      return !!(window.isSecureContext && window.PublicKeyCredential && navigator.credentials);
+    }
+
+    function hasBiometricBound() {
+      return !!localStorage.getItem('INVEST_BIOMETRIC_CRED_ID');
+    }
+
+    function bufferToBase64Url(buffer) {
+      const bytes = new Uint8Array(buffer);
+      let str = '';
+      for (let i = 0; i < bytes.length; i++) str += String.fromCharCode(bytes[i]);
+      return btoa(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function base64UrlToUint8Array(base64url) {
+      const base64 = base64url.replace(/-/g, '+').replace(/_/g, '/');
+      const pad = '='.repeat((4 - (base64.length % 4)) % 4);
+      const raw = atob(base64 + pad);
+      const arr = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
+      return arr;
+    }
+
+    function generateRandomSalt() {
+      const bytes = new Uint8Array(16);
+      if (window.crypto && window.crypto.getRandomValues) {
+        window.crypto.getRandomValues(bytes);
+      } else {
+        for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+      }
+      return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function hashPinWithSalt(pin, salt) {
+      const text = `INVEST_PIN_V1:${salt}:${pin}`;
+      if (window.crypto && window.crypto.subtle) {
+        const encoded = new TextEncoder().encode(text);
+        const digest = await window.crypto.subtle.digest('SHA-256', encoded);
+        return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      // 本機 HTTP 備用雜湊 (非 HTTPS 環境下仍避免明文儲存)
+      let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return 'fb_' + (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
+    }
+
+    function touchLastActiveTime() {
+      if (!isAppLockedState) {
+        localStorage.setItem('INVEST_LOCK_LAST_ACTIVE', String(Date.now()));
+      }
+    }
+
+    function updateHeaderLockButton() {
+      const btn = document.getElementById('headerLockBtn');
+      if (!btn) return;
+      if (isLockEnabled()) {
+        btn.classList.remove('hidden');
+      } else {
+        btn.classList.add('hidden');
+      }
+    }
+
+    function renderLockPinDots(isError = false) {
+      const container = document.getElementById('lockPinDots');
+      if (!container) return;
+      const targetLen = getLockPinLength();
+      let html = '';
+      for (let i = 0; i < targetLen; i++) {
+        const filled = i < lockPinBuffer.length;
+        const dotClass = isError
+          ? 'w-3.5 h-3.5 rounded-full bg-rose-500 border border-rose-400 shadow-md shadow-rose-500/40 transition-all'
+          : filled
+            ? 'w-3.5 h-3.5 rounded-full bg-emerald-400 border border-emerald-300 shadow-md shadow-emerald-500/40 scale-110 transition-all'
+            : 'w-3.5 h-3.5 rounded-full bg-slate-800 border border-slate-600 transition-all';
+        html += `<span class="${dotClass}"></span>`;
+      }
+      container.innerHTML = html;
+      if (isError) {
+        container.classList.remove('animate-lock-shake');
+        void container.offsetWidth;
+        container.classList.add('animate-lock-shake');
+      }
+    }
+
+    function showLockScreen() {
+      isAppLockedState = true;
+      lockPinBuffer = '';
+      document.documentElement.classList.add('is-app-locked');
+      const overlay = document.getElementById('appLockOverlay');
+      if (overlay) overlay.classList.remove('hidden');
+      const veil = document.getElementById('privacyVeil');
+      if (veil) veil.classList.add('hidden');
+
+      const bioBtn = document.getElementById('lockBiometricBtn');
+      const sub = document.getElementById('lockSubtitle');
+      if (bioBtn) {
+        if (isBiometricSupported() && hasBiometricBound()) {
+          bioBtn.classList.remove('hidden');
+          if (sub) sub.innerText = '輕點下方按鈕使用 Face ID，或輸入 PIN 碼';
+        } else {
+          bioBtn.classList.add('hidden');
+          if (sub) sub.innerText = `請輸入 ${getLockPinLength()} 位數解鎖 PIN 碼`;
+        }
+      }
+
+      if (isBetaMode) {
+        const lockIcon = document.getElementById('lockAppIcon');
+        if (lockIcon) lockIcon.src = './apple-touch-icon-beta.png';
+      }
+
+      renderLockPinDots(false);
+      checkLocalPinCooldownUI();
+    }
+
+    function unlockAppSuccess() {
+      isAppLockedState = false;
+      lockPinBuffer = '';
+      localStorage.removeItem('INVEST_LOCK_MANUAL');
+      localStorage.removeItem('INVEST_LOCK_FAIL_COUNT');
+      localStorage.removeItem('INVEST_LOCK_COOLDOWN_UNTIL');
+      localStorage.setItem('INVEST_LOCK_LAST_ACTIVE', String(Date.now()));
+
+      document.documentElement.classList.remove('is-app-locked');
+      const overlay = document.getElementById('appLockOverlay');
+      if (overlay) overlay.classList.add('hidden');
+      const veil = document.getElementById('privacyVeil');
+      if (veil) veil.classList.add('hidden');
+      const errEl = document.getElementById('lockErrorMsg');
+      if (errEl) errEl.innerText = '';
+
+      if (!hasLoadedInitialData) {
+        bootDataConnection();
+      }
+    }
+
+    function lockAppManually() {
+      if (!isLockEnabled()) {
+        showToast('請先在設定中啟用應用程式安全鎖並設定 PIN 碼', 'error');
+        return;
+      }
+      closeSettings();
+      localStorage.setItem('INVEST_LOCK_MANUAL', 'true');
+      showLockScreen();
+    }
+
+    function checkLocalPinCooldownUI() {
+      const errEl = document.getElementById('lockErrorMsg');
+      if (lockCooldownTimer) {
+        clearInterval(lockCooldownTimer);
+        lockCooldownTimer = null;
+      }
+      const until = parseInt(localStorage.getItem('INVEST_LOCK_COOLDOWN_UNTIL') || '0', 10);
+      if (until <= Date.now()) return false;
+
+      const updateMsg = () => {
+        const remainSec = Math.ceil((until - Date.now()) / 1000);
+        if (remainSec <= 0) {
+          localStorage.removeItem('INVEST_LOCK_COOLDOWN_UNTIL');
+          localStorage.removeItem('INVEST_LOCK_FAIL_COUNT');
+          if (errEl) errEl.innerText = '';
+          clearInterval(lockCooldownTimer);
+          lockCooldownTimer = null;
+        } else if (errEl) {
+          errEl.innerText = `PIN 碼錯誤過多，請等待 ${remainSec} 秒後再試`;
+        }
+      };
+      updateMsg();
+      lockCooldownTimer = setInterval(updateMsg, 1000);
+      return true;
+    }
+
+    async function appendLockPinDigit(digit) {
+      if (!isAppLockedState) return;
+      const until = parseInt(localStorage.getItem('INVEST_LOCK_COOLDOWN_UNTIL') || '0', 10);
+      if (until > Date.now()) {
+        checkLocalPinCooldownUI();
+        return;
+      }
+      const targetLen = getLockPinLength();
+      if (lockPinBuffer.length >= targetLen) return;
+
+      lockPinBuffer += String(digit);
+      const errEl = document.getElementById('lockErrorMsg');
+      if (errEl) errEl.innerText = '';
+      renderLockPinDots(false);
+
+      if (lockPinBuffer.length === targetLen) {
+        const savedHash = localStorage.getItem('INVEST_LOCK_PIN_HASH') || '';
+        const savedSalt = localStorage.getItem('INVEST_LOCK_PIN_SALT') || '';
+        const inputHash = await hashPinWithSalt(lockPinBuffer, savedSalt);
+
+        if (inputHash === savedHash) {
+          unlockAppSuccess();
+        } else {
+          renderLockPinDots(true);
+          const fails = parseInt(localStorage.getItem('INVEST_LOCK_FAIL_COUNT') || '0', 10) + 1;
+          localStorage.setItem('INVEST_LOCK_FAIL_COUNT', String(fails));
+          if (fails >= 5) {
+            localStorage.setItem('INVEST_LOCK_COOLDOWN_UNTIL', String(Date.now() + 30000));
+            checkLocalPinCooldownUI();
+          } else if (errEl) {
+            errEl.innerText = `PIN 碼錯誤（已錯誤 ${fails}/5 次）`;
+          }
+          setTimeout(() => {
+            lockPinBuffer = '';
+            renderLockPinDots(false);
+          }, 380);
+        }
+      }
+    }
+
+    function backspaceLockPinDigit() {
+      if (!isAppLockedState || lockPinBuffer.length === 0) return;
+      lockPinBuffer = lockPinBuffer.slice(0, -1);
+      renderLockPinDots(false);
+    }
+
+    function clearLockPinInput() {
+      if (!isAppLockedState) return;
+      lockPinBuffer = '';
+      renderLockPinDots(false);
+    }
+
+    async function registerBiometric() {
+      if (!isBiometricSupported()) {
+        showToast('需在 HTTPS（如 GitHub Pages）環境且裝置支援生物辨識才可綁定', 'error');
+        return;
+      }
+      if (!localStorage.getItem('INVEST_LOCK_PIN_HASH')) {
+        showToast('請先設定備用 PIN 碼，再綁定 Face ID / 指紋', 'error');
+        togglePinSetupPanel(true);
+        return;
+      }
+      try {
+        const challenge = new Uint8Array(32);
+        window.crypto.getRandomValues(challenge);
+        const userId = new Uint8Array(16);
+        window.crypto.getRandomValues(userId);
+
+        const credential = await navigator.credentials.create({
+          publicKey: {
+            challenge,
+            rp: {
+              name: '指數投資 Portfolio',
+              id: window.location.hostname
+            },
+            user: {
+              id: userId,
+              name: 'portfolio-owner',
+              displayName: '指數投資擁有者'
+            },
+            pubKeyCredParams: [
+              { type: 'public-key', alg: -7 },
+              { type: 'public-key', alg: -257 }
+            ],
+            authenticatorSelection: {
+              authenticatorAttachment: 'platform',
+              userVerification: 'required',
+              residentKey: 'preferred'
+            },
+            timeout: 60000,
+            attestation: 'none'
+          }
+        });
+
+        if (credential && credential.rawId) {
+          localStorage.setItem('INVEST_BIOMETRIC_CRED_ID', bufferToBase64Url(credential.rawId));
+          localStorage.setItem('INVEST_LOCK_ENABLED', 'true');
+          localStorage.setItem('INVEST_LOCK_LAST_ACTIVE', String(Date.now()));
+          refreshLockSettingsUI();
+          updateHeaderLockButton();
+          showToast('Face ID / 生物辨識綁定成功！', 'success');
+        }
+      } catch (err) {
+        if (err && err.name === 'NotAllowedError') {
+          showToast('已取消生物辨識綁定', 'error');
+        } else {
+          showToast('綁定失敗：' + (err ? err.message : '裝置不支援'), 'error');
+        }
+      }
+    }
+
+    function unbindBiometric() {
+      localStorage.removeItem('INVEST_BIOMETRIC_CRED_ID');
+      refreshLockSettingsUI();
+      showToast('已解除 Face ID / 生物辨識綁定', 'success');
+    }
+
+    async function unlockWithBiometric() {
+      const credIdB64 = localStorage.getItem('INVEST_BIOMETRIC_CRED_ID');
+      const errEl = document.getElementById('lockErrorMsg');
+      if (!isBiometricSupported() || !credIdB64) {
+        if (errEl) errEl.innerText = '此環境無法使用生物辨識，請改輸入 PIN 碼';
+        return;
+      }
+      try {
+        if (errEl) errEl.innerText = '';
+        const challenge = new Uint8Array(32);
+        window.crypto.getRandomValues(challenge);
+
+        const assertion = await navigator.credentials.get({
+          publicKey: {
+            challenge,
+            rpId: window.location.hostname,
+            allowCredentials: [{
+              id: base64UrlToUint8Array(credIdB64),
+              type: 'public-key',
+              transports: ['internal']
+            }],
+            userVerification: 'required',
+            timeout: 60000
+          }
+        });
+
+        if (assertion) {
+          unlockAppSuccess();
+        }
+      } catch (err) {
+        if (errEl) {
+          errEl.innerText = (err && err.name === 'NotAllowedError')
+            ? '已取消生物辨識，請再試一次或輸入 PIN 碼'
+            : '生物辨識失敗，請改用 PIN 碼解鎖';
+        }
+      }
+    }
+
+    function forgotPinResetLocal() {
+      const confirmed = confirm(
+        '【安全重置提醒】\n\n為保護您的資產隱私，重置 PIN 碼將會一併清除此裝置儲存的：\n1. Google Apps Script 網址\n2. API 安全暗號\n3. 應用程式鎖與生物辨識設定\n\n（不會影響您 Google 試算表內的任何資料）\n\n確定要清除並重新設定嗎？'
+      );
+      if (!confirmed) return;
+
+      [
+        'INVEST_GAS_API_URL',
+        'INVEST_GAS_API_SECRET',
+        'INVEST_LOCK_ENABLED',
+        'INVEST_LOCK_TIMEOUT',
+        'INVEST_LOCK_PIN_HASH',
+        'INVEST_LOCK_PIN_SALT',
+        'INVEST_LOCK_PIN_LEN',
+        'INVEST_LOCK_LAST_ACTIVE',
+        'INVEST_LOCK_MANUAL',
+        'INVEST_LOCK_FAIL_COUNT',
+        'INVEST_LOCK_COOLDOWN_UNTIL',
+        'INVEST_BIOMETRIC_CRED_ID'
+      ].forEach(k => localStorage.removeItem(k));
+
+      location.reload();
+    }
+
+    // 桌機實體鍵盤也能直接輸入鎖定 PIN 碼
+    window.addEventListener('keydown', (e) => {
+      if (!isAppLockedState) return;
+      if (e.key >= '0' && e.key <= '9') {
+        appendLockPinDigit(e.key);
+      } else if (e.key === 'Backspace') {
+        backspaceLockPinDigit();
+      } else if (e.key === 'Escape') {
+        clearLockPinInput();
+      }
+    });
+
+    // 切換背景 / 回到前景：隱私遮罩 + 逾時自動上鎖
+    document.addEventListener('visibilitychange', () => {
+      if (!isLockEnabled()) return;
+      const veil = document.getElementById('privacyVeil');
+
+      if (document.visibilityState === 'hidden') {
+        if (!isAppLockedState) {
+          localStorage.setItem('INVEST_LOCK_LAST_ACTIVE', String(Date.now()));
+          if (veil) veil.classList.remove('hidden');
+        }
+      } else if (document.visibilityState === 'visible') {
+        if (isAppLockedState) {
+          if (veil) veil.classList.add('hidden');
+          return;
+        }
+        const timeoutSec = getLockTimeoutSec();
+        const lastActive = parseInt(localStorage.getItem('INVEST_LOCK_LAST_ACTIVE') || '0', 10);
+        const elapsedSec = lastActive > 0 ? (Date.now() - lastActive) / 1000 : Infinity;
+
+        if (timeoutSec === 0 || elapsedSec >= timeoutSec) {
+          showLockScreen();
+        } else {
+          if (veil) veil.classList.add('hidden');
+          touchLastActiveTime();
+        }
+      }
+    });
+
+    window.addEventListener('pagehide', () => {
+      if (isLockEnabled() && !isAppLockedState) {
+        localStorage.setItem('INVEST_LOCK_LAST_ACTIVE', String(Date.now()));
+      }
+    });
+
+    function bootDataConnection() {
+      hasLoadedInitialData = true;
+      if ((!GAS_API_URL || !GAS_API_SECRET) && typeof google === 'undefined') {
+        openSettings();
+      } else {
+        loadInitialData();
+      }
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       const now = new Date();
       const yyyy = now.getFullYear();
@@ -795,16 +1418,174 @@
       updateCollapseAllButton();
       initOrUpdateChart();
       updateGoalProgressUI();
+      updateHeaderLockButton();
 
-      if (!GAS_API_URL && typeof google === 'undefined') {
-        openSettings();
+      if (isLockEnabled() && isAppLockedState) {
+        showLockScreen();
       } else {
-        loadInitialData();
+        document.documentElement.classList.remove('is-app-locked');
+        isAppLockedState = false;
+        touchLastActiveTime();
+        bootDataConnection();
       }
     });
 
+    // ===============================
+    // 設定視窗 (連線暗號 + 安全鎖)
+    // ===============================
+    function toggleApiSecretVisibility() {
+      const input = document.getElementById('apiSecretInput');
+      const btn = document.getElementById('toggleSecretVisBtn');
+      if (!input || !btn) return;
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.innerText = '🙈 隱藏';
+      } else {
+        input.type = 'password';
+        btn.innerText = '👁️ 顯示';
+      }
+    }
+
+    function refreshLockSettingsUI() {
+      const enabled = isLockEnabled();
+      const hasPin = !!localStorage.getItem('INVEST_LOCK_PIN_HASH');
+      const toggle = document.getElementById('lockEnabledToggle');
+      const timeoutSel = document.getElementById('lockTimeoutSelect');
+      const pinStatus = document.getElementById('pinStatusText');
+      const pinBtn = document.getElementById('btnTogglePinSetup');
+      const bioStatus = document.getElementById('biometricStatusText');
+      const bioHint = document.getElementById('biometricHintText');
+      const btnBindBio = document.getElementById('btnBindBiometric');
+      const btnUnbindBio = document.getElementById('btnUnbindBiometric');
+      const btnLockNow = document.getElementById('btnLockNow');
+
+      if (toggle) toggle.checked = enabled;
+      if (timeoutSel) timeoutSel.value = String(getLockTimeoutSec());
+
+      if (pinStatus && pinBtn) {
+        if (hasPin) {
+          pinStatus.innerText = `✅ 已設定 ${getLockPinLength()} 位數解鎖 PIN 碼`;
+          pinStatus.className = 'text-[11px] text-emerald-400 font-medium';
+          pinBtn.innerText = '變更 PIN 碼';
+        } else {
+          pinStatus.innerText = '尚未設定解鎖 PIN 碼';
+          pinStatus.className = 'text-[11px] text-amber-400 font-medium';
+          pinBtn.innerText = '設定 PIN 碼';
+        }
+      }
+
+      if (bioStatus && bioHint && btnBindBio && btnUnbindBio) {
+        if (!isBiometricSupported()) {
+          bioStatus.innerText = 'Face ID / 指紋：目前環境不支援';
+          bioStatus.className = 'text-[11px] text-slate-400 font-medium';
+          bioHint.innerText = '⚠️ 瀏覽器規定生物辨識需在 HTTPS（GitHub Pages）環境下啟用；本機 Wi-Fi 測試請先使用 PIN 碼鎖。';
+          bioHint.className = 'text-[10px] text-amber-400/90 leading-relaxed';
+          btnBindBio.disabled = true;
+          btnBindBio.classList.add('opacity-40', 'cursor-not-allowed');
+          btnUnbindBio.classList.add('hidden');
+        } else if (hasBiometricBound()) {
+          bioStatus.innerText = '✅ Face ID / 生物辨識已綁定';
+          bioStatus.className = 'text-[11px] text-emerald-400 font-medium';
+          bioHint.innerText = '鎖定畫面時點擊「使用 Face ID 解鎖」即可快速驗證。';
+          bioHint.className = 'text-[10px] text-slate-400 leading-relaxed';
+          btnBindBio.disabled = false;
+          btnBindBio.classList.remove('opacity-40', 'cursor-not-allowed');
+          btnBindBio.innerText = '重新綁定';
+          btnUnbindBio.classList.remove('hidden');
+        } else {
+          bioStatus.innerText = 'Face ID / 指紋：尚未綁定';
+          bioStatus.className = 'text-[11px] text-slate-300 font-medium';
+          bioHint.innerText = '綁定後，鎖定時輕點一下即可呼叫手機原生 Face ID 或指紋解鎖。';
+          bioHint.className = 'text-[10px] text-slate-400 leading-relaxed';
+          btnBindBio.disabled = false;
+          btnBindBio.classList.remove('opacity-40', 'cursor-not-allowed');
+          btnBindBio.innerText = '綁定 Face ID / 指紋';
+          btnUnbindBio.classList.add('hidden');
+        }
+      }
+
+      if (btnLockNow) {
+        if (enabled) btnLockNow.classList.remove('hidden');
+        else btnLockNow.classList.add('hidden');
+      }
+    }
+
+    function togglePinSetupPanel(forceShow) {
+      const panel = document.getElementById('pinSetupPanel');
+      if (!panel) return;
+      if (forceShow === true) {
+        panel.classList.remove('hidden');
+      } else {
+        panel.classList.toggle('hidden');
+      }
+      document.getElementById('inputNewPin').value = '';
+      document.getElementById('inputConfirmPin').value = '';
+    }
+
+    async function saveNewPin() {
+      const pin1 = document.getElementById('inputNewPin').value.trim();
+      const pin2 = document.getElementById('inputConfirmPin').value.trim();
+      if (!/^\d{4,6}$/.test(pin1)) {
+        showToast('PIN 碼必須為 4 到 6 位純數字', 'error');
+        return;
+      }
+      if (pin1 !== pin2) {
+        showToast('兩次輸入的 PIN 碼不一致', 'error');
+        return;
+      }
+      const salt = generateRandomSalt();
+      const hash = await hashPinWithSalt(pin1, salt);
+      localStorage.setItem('INVEST_LOCK_PIN_SALT', salt);
+      localStorage.setItem('INVEST_LOCK_PIN_HASH', hash);
+      localStorage.setItem('INVEST_LOCK_PIN_LEN', String(pin1.length));
+      localStorage.setItem('INVEST_LOCK_ENABLED', 'true');
+      localStorage.setItem('INVEST_LOCK_LAST_ACTIVE', String(Date.now()));
+
+      togglePinSetupPanel(false);
+      document.getElementById('pinSetupPanel').classList.add('hidden');
+      refreshLockSettingsUI();
+      updateHeaderLockButton();
+      showToast('PIN 碼已加密儲存，應用程式安全鎖已開啟！', 'success');
+    }
+
+    function handleLockToggleChange() {
+      const toggle = document.getElementById('lockEnabledToggle');
+      if (!toggle) return;
+      if (toggle.checked) {
+        if (!localStorage.getItem('INVEST_LOCK_PIN_HASH')) {
+          toggle.checked = false;
+          togglePinSetupPanel(true);
+          showToast('請先設定 4~6 位數 PIN 碼即可啟用安全鎖', 'error');
+          return;
+        }
+        localStorage.setItem('INVEST_LOCK_ENABLED', 'true');
+        localStorage.setItem('INVEST_LOCK_LAST_ACTIVE', String(Date.now()));
+        showToast('已開啟應用程式安全鎖', 'success');
+      } else {
+        localStorage.setItem('INVEST_LOCK_ENABLED', 'false');
+        localStorage.removeItem('INVEST_LOCK_MANUAL');
+        showToast('已關閉畫面安全鎖（後端暗號保護仍維持啟用）', 'success');
+      }
+      refreshLockSettingsUI();
+      updateHeaderLockButton();
+    }
+
+    function saveLockTimeout() {
+      const sel = document.getElementById('lockTimeoutSelect');
+      if (!sel) return;
+      localStorage.setItem('INVEST_LOCK_TIMEOUT', sel.value);
+      localStorage.setItem('INVEST_LOCK_LAST_ACTIVE', String(Date.now()));
+      showToast('自動上鎖時間已更新', 'success');
+    }
+
     function openSettings() {
       document.getElementById('apiInput').value = GAS_API_URL;
+      document.getElementById('apiSecretInput').value = GAS_API_SECRET;
+      document.getElementById('apiSecretInput').type = 'password';
+      const visBtn = document.getElementById('toggleSecretVisBtn');
+      if (visBtn) visBtn.innerText = '👁️ 顯示';
+      document.getElementById('pinSetupPanel').classList.add('hidden');
+      refreshLockSettingsUI();
       document.getElementById('settingsModal').classList.remove('hidden');
     }
 
@@ -812,40 +1593,91 @@
       document.getElementById('settingsModal').classList.add('hidden');
     }
 
-    function saveSettings() {
-      const val = document.getElementById('apiInput').value.trim();
-      if (!val) {
+    /**
+     * 統一安全 API 請求函式：所有請求強制走 POST 並於 JSON Body 攜帶 API 暗號
+     */
+    async function callGasApi(payload, overrideUrl, overrideSecret) {
+      const targetUrl = overrideUrl || GAS_API_URL;
+      const targetSecret = (overrideSecret !== undefined) ? overrideSecret : GAS_API_SECRET;
+
+      if (!targetUrl) {
+        return { success: false, code: 'NO_URL', message: '請先設定 Google Apps Script 網址' };
+      }
+      if (!targetSecret) {
+        return { success: false, code: 'UNAUTHORIZED', message: '請先在設定中輸入 API 安全暗號' };
+      }
+
+      const bodyObj = Object.assign({}, payload, { token: targetSecret });
+      const res = await fetch(targetUrl, {
+        method: 'POST',
+        redirect: 'follow',
+        body: JSON.stringify(bodyObj),
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+      });
+
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch (e) {
+        return { success: false, message: '伺服器回傳格式異常，請確認已部署最新版本的 Code.gs' };
+      }
+    }
+
+    async function saveSettings() {
+      const urlVal = document.getElementById('apiInput').value.trim();
+      const secretVal = document.getElementById('apiSecretInput').value.trim();
+      if (!urlVal) {
         showToast('請輸入有效的 Google Apps Script 網址', 'error');
         return;
       }
-      GAS_API_URL = val;
-      localStorage.setItem('INVEST_GAS_API_URL', val);
-      closeSettings();
-      showToast('網址已儲存！正在同步試算表...', 'success');
-      loadInitialData();
+      if (!secretVal) {
+        showToast('請輸入後端設定的 API 安全暗號 (API_SECRET)', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('saveSettingsBtn');
+      btn.disabled = true;
+      btn.innerText = '驗證暗號中...';
+
+      try {
+        const verifyRes = await callGasApi({ action: 'verify' }, urlVal, secretVal);
+        btn.disabled = false;
+        btn.innerText = '測試暗號並儲存連線';
+
+        if (!verifyRes || !verifyRes.success) {
+          showToast((verifyRes && verifyRes.message) ? verifyRes.message : '暗號驗證失敗', 'error');
+          return;
+        }
+
+        GAS_API_URL = urlVal;
+        GAS_API_SECRET = secretVal;
+        localStorage.setItem('INVEST_GAS_API_URL', urlVal);
+        localStorage.setItem('INVEST_GAS_API_SECRET', secretVal);
+        closeSettings();
+        showToast('暗號驗證通過！正在同步試算表...', 'success');
+        loadInitialData();
+      } catch (err) {
+        btn.disabled = false;
+        btn.innerText = '測試暗號並儲存連線';
+        showToast('連線驗證失敗: ' + err.message, 'error');
+      }
     }
 
     async function loadInitialData() {
       const spinner = document.getElementById('refreshSpinner');
       spinner.classList.add('animate-spin');
 
-      if (typeof google !== 'undefined' && google.script && google.script.run) {
-        google.script.run
-          .withSuccessHandler(data => {
-            spinner.classList.remove('animate-spin');
-            onDataReceived(data);
-          })
-          .withFailureHandler(err => {
-            spinner.classList.remove('animate-spin');
-            showToast('連線失敗: ' + err.toString(), 'error');
-          })
-          .getInitialData();
-      } else if (GAS_API_URL) {
+      if (GAS_API_URL) {
         try {
-          const fetchUrl = `${GAS_API_URL}?action=getData&_t=${Date.now()}`;
-          const res = await fetch(fetchUrl, { redirect: 'follow' });
-          const data = await res.json();
+          const data = await callGasApi({ action: 'getData' });
           spinner.classList.remove('animate-spin');
+          if (!data || data.success === false) {
+            showToast((data && data.message) ? data.message : '無法驗證試算表連線', 'error');
+            if (data && (data.code === 'UNAUTHORIZED' || data.code === 'NOT_CONFIGURED')) {
+              openSettings();
+            }
+            return;
+          }
           onDataReceived(data);
         } catch (err) {
           spinner.classList.remove('animate-spin');
@@ -853,6 +1685,7 @@
         }
       } else {
         spinner.classList.remove('animate-spin');
+        openSettings();
       }
     }
 
@@ -2592,33 +3425,9 @@
       btn.disabled = true;
       btn.innerText = '儲存中...';
 
-      if (typeof google !== 'undefined' && google.script && google.script.run) {
-        google.script.run
-          .withSuccessHandler(res => {
-            btn.disabled = false;
-            btn.innerText = '儲存修改';
-            if (res.success) {
-              closeEditModal();
-              showToast(res.message, 'success');
-              loadInitialData();
-            } else {
-              showToast(res.message, 'error');
-            }
-          })
-          .withFailureHandler(err => {
-            btn.disabled = false;
-            btn.innerText = '儲存修改';
-            showToast('更新失敗: ' + err.toString(), 'error');
-          })
-          .updateTransaction(payload);
-      } else if (GAS_API_URL) {
+      if (GAS_API_URL) {
         try {
-          const res = await fetch(GAS_API_URL, {
-            method: 'POST',
-            body: JSON.stringify(payload),
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' }
-          });
-          const result = await res.json();
+          const result = await callGasApi(payload);
           btn.disabled = false;
           btn.innerText = '儲存修改';
           if (result.success) {
@@ -2627,12 +3436,17 @@
             loadInitialData();
           } else {
             showToast(result.message, 'error');
+            if (result.code === 'UNAUTHORIZED') openSettings();
           }
         } catch (err) {
           btn.disabled = false;
           btn.innerText = '儲存修改';
           showToast('送出失敗: ' + err.message, 'error');
         }
+      } else {
+        btn.disabled = false;
+        btn.innerText = '儲存修改';
+        openSettings();
       }
     }
 
@@ -2670,34 +3484,9 @@
         rowIndex: pendingDeleteRowIndex
       };
 
-      if (typeof google !== 'undefined' && google.script && google.script.run) {
-        google.script.run
-          .withSuccessHandler(res => {
-            btn.disabled = false;
-            btn.innerText = '確定刪除';
-            closeDeleteModal();
-            if (res.success) {
-              showToast(res.message, 'success');
-              loadInitialData();
-            } else {
-              showToast(res.message, 'error');
-            }
-          })
-          .withFailureHandler(err => {
-            btn.disabled = false;
-            btn.innerText = '確定刪除';
-            closeDeleteModal();
-            showToast('刪除失敗: ' + err.toString(), 'error');
-          })
-          .deleteTransaction(payload.rowIndex);
-      } else if (GAS_API_URL) {
+      if (GAS_API_URL) {
         try {
-          const res = await fetch(GAS_API_URL, {
-            method: 'POST',
-            body: JSON.stringify(payload),
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' }
-          });
-          const result = await res.json();
+          const result = await callGasApi(payload);
           btn.disabled = false;
           btn.innerText = '確定刪除';
           closeDeleteModal();
@@ -2706,6 +3495,7 @@
             loadInitialData();
           } else {
             showToast(result.message, 'error');
+            if (result.code === 'UNAUTHORIZED') openSettings();
           }
         } catch (err) {
           btn.disabled = false;
@@ -2713,6 +3503,11 @@
           closeDeleteModal();
           showToast('送出失敗: ' + err.message, 'error');
         }
+      } else {
+        btn.disabled = false;
+        btn.innerText = '確定刪除';
+        closeDeleteModal();
+        openSettings();
       }
     }
 
@@ -2838,35 +3633,9 @@
 
       setLoading(true);
 
-      if (typeof google !== 'undefined' && google.script && google.script.run) {
-        google.script.run
-          .withSuccessHandler(res => {
-            setLoading(false);
-            if (res.success) {
-              showToast(res.message, 'success');
-              document.getElementById('shares').value = '';
-              document.getElementById('fee').value = '0';
-              calculatePreview();
-              loadInitialData();
-            } else {
-              showToast(res.message, 'error');
-            }
-          })
-          .withFailureHandler(err => {
-            setLoading(false);
-            showToast('錯誤: ' + err.toString(), 'error');
-          })
-          .addTransaction(record);
-      } else if (GAS_API_URL) {
+      if (GAS_API_URL) {
         try {
-          const res = await fetch(GAS_API_URL, {
-            method: 'POST',
-            body: JSON.stringify(record),
-            headers: {
-              'Content-Type': 'text/plain;charset=utf-8'
-            }
-          });
-          const result = await res.json();
+          const result = await callGasApi(record);
           setLoading(false);
           if (result.success) {
             showToast(result.message, 'success');
@@ -2876,6 +3645,7 @@
             loadInitialData();
           } else {
             showToast(result.message, 'error');
+            if (result.code === 'UNAUTHORIZED') openSettings();
           }
         } catch (err) {
           setLoading(false);
@@ -2883,7 +3653,8 @@
         }
       } else {
         setLoading(false);
-        showToast('請先點擊右上角齒輪設定 Google 網址！', 'error');
+        showToast('請先點擊右上角齒輪設定 Google 網址與安全暗號！', 'error');
+        openSettings();
       }
     }
 
