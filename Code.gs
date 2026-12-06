@@ -1,30 +1,115 @@
 /**
- * 指數型投資紀錄 - 手機專屬 APP 後端腳本
- * 支援：總資產儀表板、個別持股明細 (損益/成本/市值)、歷史紀錄全功能 CRUD
+ * 指數型投資紀錄 - 手機專屬 APP 後端腳本 (安全強化版)
+ * 支援：
+ *  1. API_SECRET 指令碼屬性暗號驗證 (所有讀取/新增/修改/刪除均強制走 POST 驗證)
+ *  2. 關閉 GAS 網頁直開入口 (API Only，防止網址外洩繞過驗證)
+ *  3. 防暴力猜密碼鎖定 (CacheService：連續錯誤 5 次自動鎖定 10 分鐘)
+ *  4. 異動自動備份 (修改或刪除交易前自動留存原始紀錄於 [系統異動備份] 工作表)
+ *
+ * 【首次啟用步驟】
+ * 請到 Google Apps Script 左側「專案設定 (齒輪)」→「指令碼屬性」→ 新增屬性：
+ *   屬性名稱：API_SECRET
+ *   值：請設定一組 16~32 碼以上的專屬安全暗號
  */
 
-function doGet(e) {
-  if (e && e.parameter && e.parameter.action === 'getData') {
-    const data = getInitialData();
-    return ContentService.createTextOutput(JSON.stringify(data))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
+const AUTH_MAX_ATTEMPTS = 5;
+const AUTH_LOCK_SECONDS = 600; // 10 分鐘
 
-  try {
-    return HtmlService.createTemplateFromFile('Index')
-      .evaluate()
-      .setTitle('指數投資 Portfolio')
-      .addMetaTag('viewport', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover')
-      .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
-  } catch (err) {
-    return HtmlService.createTemplateFromFile('index')
-      .evaluate()
-      .setTitle('指數投資 Portfolio')
-      .addMetaTag('viewport', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover')
-      .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
-  }
+function createJsonResponse(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
 }
 
+/**
+ * 常數時間字串比對，降低時序分析風險
+ */
+function safeCompareSecret(a, b) {
+  const strA = String(a || '');
+  const strB = String(b || '');
+  let diff = strA.length ^ strB.length;
+  const maxLen = Math.max(strA.length, strB.length);
+  for (let i = 0; i < maxLen; i++) {
+    const codeA = i < strA.length ? strA.charCodeAt(i) : 0;
+    const codeB = i < strB.length ? strB.charCodeAt(i) : 0;
+    diff |= (codeA ^ codeB);
+  }
+  return diff === 0 && strA.length > 0;
+}
+
+/**
+ * 驗證 API 暗號 + 防暴力破解冷卻機制
+ */
+function verifyApiToken(token) {
+  const cache = CacheService.getScriptCache();
+  const lockUntilStr = cache.get('AUTH_LOCK_UNTIL');
+  const now = Date.now();
+
+  if (lockUntilStr) {
+    const lockUntil = Number(lockUntilStr);
+    if (lockUntil > now) {
+      const remainMin = Math.max(1, Math.ceil((lockUntil - now) / 60000));
+      return {
+        ok: false,
+        code: 'LOCKED',
+        message: `暗號驗證失敗次數過多，系統已暫時鎖定，請約 ${remainMin} 分鐘後再試`
+      };
+    } else {
+      cache.remove('AUTH_LOCK_UNTIL');
+      cache.remove('AUTH_FAIL_COUNT');
+    }
+  }
+
+  const validToken = PropertiesService.getScriptProperties().getProperty('API_SECRET');
+  if (!validToken || String(validToken).trim() === '') {
+    return {
+      ok: false,
+      code: 'NOT_CONFIGURED',
+      message: '後端尚未設定 API_SECRET！請先至 Apps Script「專案設定 → 指令碼屬性」新增 API_SECRET'
+    };
+  }
+
+  if (!token || !safeCompareSecret(String(token).trim(), String(validToken).trim())) {
+    const failCount = Number(cache.get('AUTH_FAIL_COUNT') || '0') + 1;
+    cache.put('AUTH_FAIL_COUNT', String(failCount), AUTH_LOCK_SECONDS);
+
+    if (failCount >= AUTH_MAX_ATTEMPTS) {
+      const lockUntil = now + AUTH_LOCK_SECONDS * 1000;
+      cache.put('AUTH_LOCK_UNTIL', String(lockUntil), AUTH_LOCK_SECONDS);
+      return {
+        ok: false,
+        code: 'LOCKED',
+        message: `連續錯誤達 ${AUTH_MAX_ATTEMPTS} 次，為保護試算表安全已鎖定 10 分鐘`
+      };
+    }
+
+    const remaining = AUTH_MAX_ATTEMPTS - failCount;
+    return {
+      ok: false,
+      code: 'UNAUTHORIZED',
+      message: `驗證失敗：API 暗號錯誤（還剩 ${remaining} 次機會）`
+    };
+  }
+
+  // 驗證通過：清除錯誤計數
+  cache.remove('AUTH_FAIL_COUNT');
+  cache.remove('AUTH_LOCK_UNTIL');
+  return { ok: true };
+}
+
+/**
+ * 關閉 GET 網頁直開入口，徹底防範他人直接開啟 GAS 網址存取資料
+ */
+function doGet(e) {
+  return createJsonResponse({
+    success: false,
+    code: 'METHOD_NOT_ALLOWED',
+    message: '存取被拒：此端點已啟用安全保護，請透過專屬 APP 安全通道連線。'
+  });
+}
+
+/**
+ * 統一安全入口 (所有讀取、新增、修改、刪除均透過 POST + 暗號驗證)
+ */
 function doPost(e) {
   try {
     let payload = {};
@@ -34,22 +119,96 @@ function doPost(e) {
       payload = e.parameter;
     }
 
-    let result;
-    const action = payload.action || 'add';
+    // 1. 強制驗證 API 暗號
+    const auth = verifyApiToken(payload.token);
+    if (!auth.ok) {
+      return createJsonResponse({
+        success: false,
+        code: auth.code,
+        message: auth.message
+      });
+    }
 
-    if (action === 'delete') {
+    // 2. 分派指令
+    const action = payload.action || 'add';
+    let result;
+
+    if (action === 'verify') {
+      result = { success: true, message: '安全暗號驗證通過！' };
+    } else if (action === 'getData') {
+      const data = getInitialData();
+      data.success = true;
+      result = data;
+    } else if (action === 'delete') {
       result = deleteTransaction(payload.rowIndex);
     } else if (action === 'update') {
       result = updateTransaction(payload);
-    } else {
+    } else if (action === 'add') {
       result = addTransaction(payload);
+    } else {
+      result = { success: false, message: '未知的操作指令: ' + action };
     }
 
-    return ContentService.createTextOutput(JSON.stringify(result))
-      .setMimeType(ContentService.MimeType.JSON);
+    return createJsonResponse(result);
   } catch (err) {
-    return ContentService.createTextOutput(JSON.stringify({ success: false, message: '伺服器處理錯誤: ' + err.toString() }))
-      .setMimeType(ContentService.MimeType.JSON);
+    return createJsonResponse({
+      success: false,
+      message: '伺服器處理錯誤: ' + err.toString()
+    });
+  }
+}
+
+/**
+ * 異動自動備份：在修改或刪除前，將原始資料列寫入 [系統異動備份] 工作表
+ */
+function backupTransactionRow(ss, actionLabel, rowIndex, oldRowValues, note) {
+  try {
+    let backupSheet = ss.getSheetByName('系統異動備份');
+    if (!backupSheet) {
+      backupSheet = ss.insertSheet('系統異動備份');
+      const headers = [
+        '備份時間', '動作類型', '原列號',
+        '日期', '標的', '市場', '類別', '成交價', '股數', '手續費', '原幣成本', '匯率', '台幣成本',
+        '備註'
+      ];
+      backupSheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+      try {
+        backupSheet.getRange(1, 1, 1, headers.length)
+          .setFontWeight('bold')
+          .setBackground('#1e293b')
+          .setFontColor('#fbbf24');
+        backupSheet.setFrozenRows(1);
+      } catch (styleErr) {}
+    }
+
+    const timestampStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy/MM/dd HH:mm:ss');
+    const normalizedRow = [];
+    for (let i = 0; i < 10; i++) {
+      let val = (oldRowValues && i < oldRowValues.length) ? oldRowValues[i] : '';
+      if (val instanceof Date) {
+        val = Utilities.formatDate(val, Session.getScriptTimeZone(), 'yyyy/MM/dd');
+      }
+      normalizedRow.push(val);
+    }
+
+    backupSheet.appendRow([
+      timestampStr,
+      actionLabel,
+      rowIndex,
+      normalizedRow[0],
+      normalizedRow[1],
+      normalizedRow[2],
+      normalizedRow[3],
+      normalizedRow[4],
+      normalizedRow[5],
+      normalizedRow[6],
+      normalizedRow[7],
+      normalizedRow[8],
+      normalizedRow[9],
+      note || ''
+    ]);
+  } catch (err) {
+    Logger.log('寫入系統異動備份錯誤: ' + err);
   }
 }
 
@@ -341,6 +500,10 @@ function updateTransaction(record) {
       return { success: false, message: `無效的列號 (第 ${r} 列)` };
     }
 
+    // 修改前自動備份原始紀錄至 [系統異動備份]
+    const oldRowValues = sheet.getRange(r, 1, 1, 10).getValues()[0];
+    backupTransactionRow(ss, '修改前備份', r, oldRowValues, `變更為: ${record.ticker} ${record.type} ${record.shares}股 @ ${record.price}`);
+
     const dateParts = (record.date || '').split('-');
     const formattedDate = dateParts.length === 3 
       ? `${dateParts[0]}/${parseInt(dateParts[1], 10)}/${parseInt(dateParts[2], 10)}`
@@ -389,14 +552,17 @@ function deleteTransaction(rowIndex) {
       return { success: false, message: `無法刪除無效的列號 (第 ${r} 列)` };
     }
 
-    const ticker = sheet.getRange(r, 2).getValue();
-    const type = sheet.getRange(r, 4).getValue();
+    // 刪除前自動備份原始紀錄至 [系統異動備份]
+    const oldRowValues = sheet.getRange(r, 1, 1, 10).getValues()[0];
+    const ticker = oldRowValues[1];
+    const type = oldRowValues[3];
+    backupTransactionRow(ss, '刪除前備份', r, oldRowValues, '透過 APP 刪除交易');
 
     sheet.deleteRow(r);
 
     return {
       success: true,
-      message: `已成功刪除第 ${r} 列 [${ticker} ${type}]！`
+      message: `已刪除第 ${r} 列 [${ticker} ${type}]（舊紀錄已備份）`
     };
   } catch (err) {
     return { success: false, message: '刪除失敗: ' + err.toString() };
