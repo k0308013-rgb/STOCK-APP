@@ -109,11 +109,11 @@
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
     }
     #appLockOverlay .lock-kaiju-silhouette {
-      color: rgba(56, 189, 248, 0.22);
+      color: rgba(56, 189, 248, 0.28);
     }
     #appLockOverlay .lock-kaiju-fins {
-      color: rgba(56, 189, 248, 0.65);
-      filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.6));
+      color: rgba(56, 189, 248, 0.78);
+      filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.7));
     }
     #appLockOverlay .lock-wave-back {
       color: rgba(14, 165, 233, 0.22);
@@ -128,15 +128,16 @@
       width: 72px;
       height: 72px;
       border-radius: 9999px !important;
-      background: rgba(9, 25, 46, 0.56);
-      border: 1px solid rgba(125, 211, 252, 0.28);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      background: rgba(7, 25, 47, 0.22);
+      border: 1px solid rgba(125, 211, 252, 0.30);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
     }
     #appLockOverlay .lock-key-btn:active {
       background: rgba(56, 189, 248, 0.32) !important;
-      border-color: rgba(56, 189, 248, 0.8) !important;
+      border-color: rgba(56, 189, 248, 0.85) !important;
       box-shadow: 0 0 22px rgba(56, 189, 248, 0.55) !important;
       transform: scale(0.92);
     }
@@ -144,9 +145,9 @@
       width: 72px;
       height: 72px;
       border-radius: 9999px !important;
-      background: rgba(9, 25, 46, 0.32);
-      border: 1px solid rgba(125, 211, 252, 0.14);
-      backdrop-filter: blur(10px);
+      background: transparent;
+      border: 1px solid rgba(125, 211, 252, 0.16);
+      backdrop-filter: blur(3px);
     }
     #appLockOverlay .lock-key-sub:active {
       background: rgba(255, 255, 255, 0.16);
@@ -346,11 +347,11 @@
       color: #334155 !important;
     }
     html[data-theme="daylight"] #appLockOverlay .lock-kaiju-silhouette {
-      color: rgba(12, 74, 110, 0.20) !important;
+      color: rgba(12, 74, 110, 0.24) !important;
     }
     html[data-theme="daylight"] #appLockOverlay .lock-kaiju-fins {
-      color: rgba(2, 132, 199, 0.58) !important;
-      filter: drop-shadow(0 0 6px rgba(14, 165, 233, 0.45));
+      color: rgba(2, 132, 199, 0.70) !important;
+      filter: drop-shadow(0 0 6px rgba(14, 165, 233, 0.5));
     }
     html[data-theme="daylight"] #appLockOverlay .lock-wave-back {
       color: rgba(14, 165, 233, 0.24) !important;
@@ -368,18 +369,22 @@
       color: #334155 !important;
     }
     html[data-theme="daylight"] #appLockOverlay .lock-key-btn {
-      background: rgba(255, 255, 255, 0.74) !important;
-      border-color: rgba(14, 165, 233, 0.30) !important;
+      background: rgba(255, 255, 255, 0.22) !important;
+      border-color: rgba(12, 74, 110, 0.26) !important;
       color: #0c4a6e !important;
-      box-shadow: 0 6px 18px rgba(3, 105, 161, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+      backdrop-filter: blur(3px) !important;
+      -webkit-backdrop-filter: blur(3px) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55) !important;
+      text-shadow: 0 1px 6px rgba(255, 255, 255, 0.9) !important;
     }
     html[data-theme="daylight"] #appLockOverlay .lock-key-btn span.key-alpha {
-      color: #64748b !important;
+      color: #334155 !important;
     }
     html[data-theme="daylight"] #appLockOverlay .lock-key-sub {
-      background: rgba(255, 255, 255, 0.48) !important;
-      border-color: rgba(14, 165, 233, 0.20) !important;
-      color: #334155 !important;
+      background: rgba(255, 255, 255, 0.14) !important;
+      border-color: rgba(12, 74, 110, 0.18) !important;
+      color: #0c4a6e !important;
+      text-shadow: 0 1px 4px rgba(255, 255, 255, 0.85) !important;
     }
     html[data-theme="daylight"] #appLockOverlay .lock-faceid-pill {
       background: rgba(255, 255, 255, 0.86) !important;
@@ -1844,8 +1849,8 @@
             },
             user: {
               id: userId,
-              name: 'portfolio-owner',
-              displayName: '指數投資擁有者'
+              name: '1974 哥吉拉投資紀錄',
+              displayName: '1974 哥吉拉投資紀錄'
             },
             pubKeyCredParams: [
               { type: 'public-key', alg: -7 },
