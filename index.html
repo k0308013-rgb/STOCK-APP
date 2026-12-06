@@ -91,53 +91,73 @@
     .animate-kaiju-stomp {
       animation: kaijuStomp 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-    /* 上鎖畫面：深海雷電夜戰 vs 沖繩晴空 (告別單調黑底與方塊按鈕) */
+    /* 上鎖畫面：1974 沖繩紅月浮世繪 × 哥吉拉巨獸剪影 × 3趾腳印 (告別單調空背景) */
     #appLockOverlay {
-      background: radial-gradient(circle at 50% 14%, rgba(239, 68, 68, 0.16) 0%, transparent 32%),
-                  radial-gradient(circle at 50% 22%, rgba(56, 189, 248, 0.18) 0%, transparent 52%),
-                  linear-gradient(180deg, #07192f 0%, #0a1f38 50%, #050f1e 100%) !important;
+      background: radial-gradient(circle at 50% 15%, rgba(239, 68, 68, 0.24) 0%, transparent 34%),
+                  radial-gradient(circle at 80% 42%, rgba(56, 189, 248, 0.16) 0%, transparent 45%),
+                  linear-gradient(180deg, #06182e 0%, #0b2747 48%, #07192e 100%) !important;
+    }
+    #appLockOverlay .lock-sun-disc {
+      background: radial-gradient(circle, rgba(239, 68, 68, 0.42) 0%, rgba(249, 115, 22, 0.22) 62%, transparent 72%);
+    }
+    #appLockOverlay .lock-kaiju-silhouette {
+      color: rgba(56, 189, 248, 0.22);
+    }
+    #appLockOverlay .lock-kaiju-fins {
+      color: rgba(56, 189, 248, 0.65);
+      filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.6));
+    }
+    #appLockOverlay .lock-wave-back {
+      color: rgba(14, 165, 233, 0.22);
+    }
+    #appLockOverlay .lock-wave-front {
+      color: rgba(2, 132, 199, 0.34);
+    }
+    #appLockOverlay .lock-cloud {
+      color: rgba(224, 242, 254, 0.18);
     }
     #appLockOverlay .lock-key-btn {
       width: 72px;
       height: 72px;
       border-radius: 9999px !important;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(125, 211, 252, 0.22);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      background: rgba(9, 25, 46, 0.56);
+      border: 1px solid rgba(125, 211, 252, 0.28);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.14);
     }
     #appLockOverlay .lock-key-btn:active {
-      background: rgba(56, 189, 248, 0.28) !important;
-      border-color: rgba(56, 189, 248, 0.7) !important;
-      box-shadow: 0 0 20px rgba(56, 189, 248, 0.45) !important;
+      background: rgba(56, 189, 248, 0.32) !important;
+      border-color: rgba(56, 189, 248, 0.8) !important;
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.55) !important;
       transform: scale(0.92);
     }
     #appLockOverlay .lock-key-sub {
       width: 72px;
       height: 72px;
       border-radius: 9999px !important;
-      background: transparent;
-      border: 1px solid transparent;
+      background: rgba(9, 25, 46, 0.32);
+      border: 1px solid rgba(125, 211, 252, 0.14);
+      backdrop-filter: blur(10px);
     }
     #appLockOverlay .lock-key-sub:active {
-      background: rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.16);
       transform: scale(0.92);
     }
     #appLockOverlay .lock-faceid-pill {
-      background: rgba(14, 165, 233, 0.14);
-      border: 1px solid rgba(125, 211, 252, 0.42);
+      background: rgba(14, 165, 233, 0.18);
+      border: 1px solid rgba(125, 211, 252, 0.48);
       color: #e0f2fe;
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      box-shadow: 0 8px 24px rgba(14, 165, 233, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      box-shadow: 0 8px 24px rgba(14, 165, 233, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.22);
     }
     #appLockOverlay .lock-faceid-pill:active {
       transform: scale(0.95);
-      background: rgba(56, 189, 248, 0.28);
+      background: rgba(56, 189, 248, 0.32);
     }
     #appLockOverlay .lock-footprint-bg {
-      color: rgba(125, 211, 252, 0.11);
+      color: rgba(125, 211, 252, 0.18);
     }
 
     /* ============================================================
@@ -300,37 +320,55 @@
     }
     html[data-theme="daylight"] #appLockOverlay,
     html[data-theme="daylight"] #privacyVeil {
-      background: radial-gradient(circle at 50% 14%, rgba(239, 68, 68, 0.14) 0%, transparent 32%),
-                  linear-gradient(180deg, #bae6fd 0%, #e0f2fe 38%, #f8fafc 100%) !important;
+      background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 26%, #e0f2fe 58%, #f0f9ff 100%) !important;
+    }
+    html[data-theme="daylight"] #appLockOverlay .lock-sun-disc {
+      background: radial-gradient(circle, rgba(239, 68, 68, 0.34) 0%, rgba(249, 115, 22, 0.22) 60%, transparent 72%) !important;
+    }
+    html[data-theme="daylight"] #appLockOverlay .lock-kaiju-silhouette {
+      color: rgba(12, 74, 110, 0.20) !important;
+    }
+    html[data-theme="daylight"] #appLockOverlay .lock-kaiju-fins {
+      color: rgba(2, 132, 199, 0.58) !important;
+      filter: drop-shadow(0 0 6px rgba(14, 165, 233, 0.45));
+    }
+    html[data-theme="daylight"] #appLockOverlay .lock-wave-back {
+      color: rgba(14, 165, 233, 0.24) !important;
+    }
+    html[data-theme="daylight"] #appLockOverlay .lock-wave-front {
+      color: rgba(3, 105, 161, 0.30) !important;
+    }
+    html[data-theme="daylight"] #appLockOverlay .lock-cloud {
+      color: rgba(255, 255, 255, 0.72) !important;
     }
     html[data-theme="daylight"] #appLockOverlay h2 {
       color: #0c4a6e !important;
     }
     html[data-theme="daylight"] #appLockOverlay #lockSubtitle {
-      color: #475569 !important;
+      color: #334155 !important;
     }
     html[data-theme="daylight"] #appLockOverlay .lock-key-btn {
-      background: rgba(255, 255, 255, 0.78) !important;
-      border-color: rgba(14, 165, 233, 0.24) !important;
+      background: rgba(255, 255, 255, 0.74) !important;
+      border-color: rgba(14, 165, 233, 0.30) !important;
       color: #0c4a6e !important;
-      box-shadow: 0 6px 16px rgba(3, 105, 161, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+      box-shadow: 0 6px 18px rgba(3, 105, 161, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
     }
     html[data-theme="daylight"] #appLockOverlay .lock-key-btn span.key-alpha {
       color: #64748b !important;
     }
     html[data-theme="daylight"] #appLockOverlay .lock-key-sub {
-      background: transparent !important;
-      border-color: transparent !important;
-      color: #475569 !important;
+      background: rgba(255, 255, 255, 0.48) !important;
+      border-color: rgba(14, 165, 233, 0.20) !important;
+      color: #334155 !important;
     }
     html[data-theme="daylight"] #appLockOverlay .lock-faceid-pill {
       background: rgba(255, 255, 255, 0.86) !important;
-      border-color: rgba(14, 165, 233, 0.45) !important;
+      border-color: rgba(14, 165, 233, 0.50) !important;
       color: #0369a1 !important;
-      box-shadow: 0 8px 22px rgba(3, 105, 161, 0.14) !important;
+      box-shadow: 0 8px 22px rgba(3, 105, 161, 0.16) !important;
     }
     html[data-theme="daylight"] #appLockOverlay .lock-footprint-bg {
-      color: rgba(3, 105, 161, 0.10) !important;
+      color: rgba(3, 105, 161, 0.18) !important;
     }
     /* 亮白主題下的綠/紅文字提高對比度 */
     html[data-theme="daylight"] main > *:not(#heroAssetCard) .text-emerald-400,
@@ -405,39 +443,62 @@
        全螢幕安全鎖定畫面 (1974 哥吉拉腳印 × iOS 圓形毛玻璃鍵盤 × 精緻 Face ID 膠囊)
        =============================== -->
   <div id="appLockOverlay" class="fixed inset-0 z-[100] hidden flex flex-col items-center justify-between px-6 safe-top safe-bottom overflow-hidden">
-    <!-- 背景：1974 哥吉拉三趾大腳印足跡 ＋ 沖繩浮世繪微浪 -->
+    <!-- 背景：1974 沖繩浮世繪全場景（紅月西昇 × 哥吉拉巨獸破浪剪影 × 發光背鰭與磁力閃電 × 昭和3趾大腳印足跡） -->
     <div class="absolute inset-0 overflow-hidden pointer-events-none select-none" aria-hidden="true">
-      <!-- 腳印 1 (左下) -->
-      <svg class="lock-footprint-bg absolute -left-6 bottom-20 w-36 h-36 -rotate-[22deg]" viewBox="0 0 100 100" fill="currentColor">
-        <path d="M27 42 C18 32 16 18 22 10 C28 16 33 28 36 39 Z"/>
-        <path d="M50 35 C44 21 46 8 52 3 C58 10 59 22 57 35 Z"/>
-        <path d="M71 42 C68 30 73 17 81 11 C85 20 82 33 76 44 Z"/>
-        <path d="M32 48 C44 42 60 42 70 49 C78 58 76 76 66 86 C56 94 42 93 33 85 C23 76 23 57 32 48 Z"/>
+      <!-- 1. 頂部「紅月西昇」大圓盤 -->
+      <div class="lock-sun-disc absolute top-4 left-1/2 -translate-x-1/2 w-56 h-56 rounded-full"></div>
+
+      <!-- 2. 浮世繪白雲 -->
+      <svg class="lock-cloud absolute top-14 -left-6 w-36 h-12" viewBox="0 0 160 50" fill="currentColor">
+        <path d="M10 38 C10 28 24 22 38 24 C46 12 68 10 82 18 C94 14 114 18 120 28 C134 26 148 31 148 38 Z"/>
       </svg>
-      <!-- 腳印 2 (右中) -->
-      <svg class="lock-footprint-bg absolute -right-5 top-[42%] w-40 h-40 rotate-[18deg]" viewBox="0 0 100 100" fill="currentColor">
-        <path d="M27 42 C18 32 16 18 22 10 C28 16 33 28 36 39 Z"/>
-        <path d="M50 35 C44 21 46 8 52 3 C58 10 59 22 57 35 Z"/>
-        <path d="M71 42 C68 30 73 17 81 11 C85 20 82 33 76 44 Z"/>
-        <path d="M32 48 C44 42 60 42 70 49 C78 58 76 76 66 86 C56 94 42 93 33 85 C23 76 23 57 32 48 Z"/>
+      <svg class="lock-cloud absolute top-24 -right-6 w-32 h-11" viewBox="0 0 160 50" fill="currentColor">
+        <path d="M14 38 C14 30 28 24 44 26 C56 14 78 14 92 22 C108 18 128 22 136 30 C146 30 152 34 152 38 Z"/>
       </svg>
-      <!-- 腳印 3 (左上) -->
-      <svg class="lock-footprint-bg absolute -left-8 top-12 w-32 h-32 -rotate-[16deg] opacity-80" viewBox="0 0 100 100" fill="currentColor">
-        <path d="M27 42 C18 32 16 18 22 10 C28 16 33 28 36 39 Z"/>
-        <path d="M50 35 C44 21 46 8 52 3 C58 10 59 22 57 35 Z"/>
-        <path d="M71 42 C68 30 73 17 81 11 C85 20 82 33 76 44 Z"/>
-        <path d="M32 48 C44 42 60 42 70 49 C78 58 76 76 66 86 C56 94 42 93 33 85 C23 76 23 57 32 48 Z"/>
+
+      <!-- 3. 昭和 1974 哥吉拉三趾大腳印足跡（清楚立體爪印） -->
+      <svg class="lock-footprint-bg absolute left-3 top-[28%] w-24 h-24 -rotate-[24deg]" viewBox="0 0 100 110" fill="currentColor">
+        <!-- 左趾 + 尖爪 -->
+        <path d="M22 44 C15 36 12 24 16 14 C19 19 24 23 28 27 C31 32 32 39 30 45 Z"/>
+        <path d="M16 14 L11 4 L21 12 Z"/>
+        <!-- 中趾 + 尖爪 -->
+        <path d="M44 38 C42 26 44 15 49 9 C54 15 57 26 55 38 Z"/>
+        <path d="M49 9 L49 0 L54 10 Z"/>
+        <!-- 右趾 + 尖爪 -->
+        <path d="M68 45 C67 37 69 29 74 24 C78 20 82 16 84 13 C88 23 85 36 77 45 Z"/>
+        <path d="M84 13 L90 4 L79 12 Z"/>
+        <!-- 厚實巨獸腳掌肉墊 -->
+        <path d="M27 52 C38 44 62 44 73 52 C82 61 80 82 68 95 C57 104 43 104 32 95 C20 82 18 61 27 52 Z"/>
       </svg>
-      <!-- 腳印 4 (右上微光) -->
-      <svg class="lock-footprint-bg absolute right-4 top-6 w-24 h-24 rotate-[26deg] opacity-65" viewBox="0 0 100 100" fill="currentColor">
-        <path d="M27 42 C18 32 16 18 22 10 C28 16 33 28 36 39 Z"/>
-        <path d="M50 35 C44 21 46 8 52 3 C58 10 59 22 57 35 Z"/>
-        <path d="M71 42 C68 30 73 17 81 11 C85 20 82 33 76 44 Z"/>
-        <path d="M32 48 C44 42 60 42 70 49 C78 58 76 76 66 86 C56 94 42 93 33 85 C23 76 23 57 32 48 Z"/>
+      <svg class="lock-footprint-bg absolute right-3 top-[36%] w-28 h-28 rotate-[20deg]" viewBox="0 0 100 110" fill="currentColor">
+        <path d="M22 44 C15 36 12 24 16 14 C19 19 24 23 28 27 C31 32 32 39 30 45 Z"/>
+        <path d="M16 14 L11 4 L21 12 Z"/>
+        <path d="M44 38 C42 26 44 15 49 9 C54 15 57 26 55 38 Z"/>
+        <path d="M49 9 L49 0 L54 10 Z"/>
+        <path d="M68 45 C67 37 69 29 74 24 C78 20 82 16 84 13 C88 23 85 36 77 45 Z"/>
+        <path d="M84 13 L90 4 L79 12 Z"/>
+        <path d="M27 52 C38 44 62 44 73 52 C82 61 80 82 68 95 C57 104 43 104 32 95 C20 82 18 61 27 52 Z"/>
       </svg>
-      <!-- 底部沖繩浪紋剪影 -->
-      <svg class="lock-footprint-bg absolute bottom-0 left-0 right-0 w-full h-24 opacity-60" viewBox="0 0 400 90" preserveAspectRatio="none" fill="currentColor">
-        <path d="M0 55 Q 50 18, 100 50 T 200 48 T 300 52 T 400 42 L 400 90 L 0 90 Z"/>
+
+      <!-- 4. 左下破浪而出的 1974 哥吉拉巨獸剪影 ＋ 發光電藍背鰭與磁力閃電 -->
+      <svg class="absolute -left-8 bottom-6 w-64 h-64" viewBox="0 0 240 240" fill="none">
+        <!-- 1974 圓頭無耳哥吉拉側身剪影 -->
+        <path class="lock-kaiju-silhouette" fill="currentColor" d="M20 240 L26 175 C32 145 50 118 68 98 C72 82 76 62 94 52 C110 44 130 48 144 58 C156 66 164 78 162 88 C158 96 144 98 130 98 C144 102 154 108 150 116 C144 124 128 124 114 120 C122 134 134 148 146 164 C156 178 162 206 168 240 Z"/>
+        <!-- 發光昭和背鰭 -->
+        <path class="lock-kaiju-fins" fill="currentColor" d="M62 104 L42 96 L58 84 L48 72 L68 70 L74 88 Z"/>
+        <path class="lock-kaiju-fins" fill="currentColor" d="M52 138 L22 128 L44 112 L30 98 L58 104 L62 128 Z"/>
+        <path class="lock-kaiju-fins" fill="currentColor" d="M38 176 L10 168 L30 148 L16 134 L46 140 L48 166 Z"/>
+        <!-- 1974 磁力閃電電光 -->
+        <path class="lock-kaiju-fins" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M28 84 L16 98 L26 102 L14 120"/>
+        <path class="lock-kaiju-fins" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M168 62 L182 50 L176 64 L192 54"/>
+      </svg>
+
+      <!-- 5. 底部雙層沖繩浮世繪捲浪 -->
+      <svg class="lock-wave-back absolute bottom-0 left-0 right-0 w-full h-32" viewBox="0 0 400 120" preserveAspectRatio="none" fill="currentColor">
+        <path d="M0 78 C35 32, 72 34, 96 68 C122 30, 168 26, 206 64 C244 24, 294 28, 326 66 C354 38, 382 40, 400 58 L400 120 L0 120 Z"/>
+      </svg>
+      <svg class="lock-wave-front absolute bottom-0 left-0 right-0 w-full h-24" viewBox="0 0 400 90" preserveAspectRatio="none" fill="currentColor">
+        <path d="M0 54 C42 20, 88 26, 124 54 C162 18, 212 22, 248 52 C292 16, 344 24, 400 46 L400 90 L0 90 Z"/>
       </svg>
     </div>
 
@@ -1561,23 +1622,32 @@
       for (let i = 0; i < targetLen; i++) {
         const filled = i < lockPinBuffer.length;
         const tilt = (i % 2 === 0) ? '-rotate-6' : 'rotate-6';
-        let colorStyle = isDaylight ? 'text-sky-900/20' : 'text-sky-200/20';
+        let fillAttr = 'none';
+        let strokeAttr = isDaylight ? '#0369a1' : '#7dd3fc';
+        let opacityCls = 'opacity-45';
         let extraCls = '';
+
         if (isError) {
-          colorStyle = 'text-rose-500 drop-shadow-[0_0_8px_rgba(244,63,94,0.8)]';
+          fillAttr = '#f43f5e';
+          strokeAttr = '#fb7185';
+          opacityCls = 'opacity-100 drop-shadow-[0_0_10px_rgba(244,63,94,0.85)]';
         } else if (filled) {
-          colorStyle = isDaylight
-            ? 'text-sky-600 drop-shadow-[0_0_8px_rgba(2,132,199,0.55)]'
-            : 'text-sky-400 drop-shadow-[0_0_10px_rgba(56,189,248,0.9)]';
+          fillAttr = isDaylight ? '#0284c7' : '#38bdf8';
+          strokeAttr = isDaylight ? '#0c4a6e' : '#e0f2fe';
+          opacityCls = isDaylight
+            ? 'opacity-100 drop-shadow-[0_0_8px_rgba(2,132,199,0.55)]'
+            : 'opacity-100 drop-shadow-[0_0_12px_rgba(56,189,248,0.95)]';
           extraCls = (i === lockPinBuffer.length - 1) ? 'animate-kaiju-stomp' : 'scale-105';
         }
+
+        // 東寶正宗昭和 1974 三趾尖爪巨獸腳印 SVG（空心等待輸入 → 實心發光踏印！）
         html += `
-          <span class="inline-flex items-center justify-center w-7 h-7 transition-all duration-200 ${tilt} ${colorStyle} ${extraCls}">
-            <svg class="w-6 h-6" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true">
-              <path d="M27 42 C18 32 16 18 22 10 C28 16 33 28 36 39 Z"/>
-              <path d="M50 35 C44 21 46 8 52 3 C58 10 59 22 57 35 Z"/>
-              <path d="M71 42 C68 30 73 17 81 11 C85 20 82 33 76 44 Z"/>
-              <path d="M32 48 C44 42 60 42 70 49 C78 58 76 76 66 86 C56 94 42 93 33 85 C23 76 23 57 32 48 Z"/>
+          <span class="inline-flex items-center justify-center w-9 h-9 transition-all duration-200 ${tilt} ${opacityCls} ${extraCls}">
+            <svg class="w-8 h-8" viewBox="0 0 100 110" fill="${fillAttr}" stroke="${strokeAttr}" stroke-width="${filled || isError ? '2.5' : '4.5'}" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 45 C15 36 12 24 16 14 L11 4 L21 12 C25 18 30 26 31 35 C32 40 31 44 28 46 Z"/>
+              <path d="M44 39 C42 27 44 16 49 9 L49 1 L54 10 C57 17 58 28 55 39 Z"/>
+              <path d="M70 46 C68 38 69 29 74 23 C77 19 80 15 84 13 L90 4 L79 12 C86 22 85 36 77 45 Z"/>
+              <path d="M27 54 C38 45 62 45 73 54 C82 63 80 83 68 95 C57 104 43 104 32 95 C20 83 18 63 27 54 Z"/>
             </svg>
           </span>
         `;
