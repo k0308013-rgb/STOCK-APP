@@ -83,6 +83,62 @@
     .animate-lock-shake {
       animation: lockShake 0.35s ease-in-out;
     }
+    @keyframes kaijuStomp {
+      0% { transform: scale(0.65) rotate(-8deg); opacity: 0.4; }
+      60% { transform: scale(1.22) rotate(3deg); opacity: 1; }
+      100% { transform: scale(1.08) rotate(0deg); opacity: 1; }
+    }
+    .animate-kaiju-stomp {
+      animation: kaijuStomp 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    /* 上鎖畫面：深海雷電夜戰 vs 沖繩晴空 (告別單調黑底與方塊按鈕) */
+    #appLockOverlay {
+      background: radial-gradient(circle at 50% 14%, rgba(239, 68, 68, 0.16) 0%, transparent 32%),
+                  radial-gradient(circle at 50% 22%, rgba(56, 189, 248, 0.18) 0%, transparent 52%),
+                  linear-gradient(180deg, #07192f 0%, #0a1f38 50%, #050f1e 100%) !important;
+    }
+    #appLockOverlay .lock-key-btn {
+      width: 72px;
+      height: 72px;
+      border-radius: 9999px !important;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(125, 211, 252, 0.22);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    #appLockOverlay .lock-key-btn:active {
+      background: rgba(56, 189, 248, 0.28) !important;
+      border-color: rgba(56, 189, 248, 0.7) !important;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.45) !important;
+      transform: scale(0.92);
+    }
+    #appLockOverlay .lock-key-sub {
+      width: 72px;
+      height: 72px;
+      border-radius: 9999px !important;
+      background: transparent;
+      border: 1px solid transparent;
+    }
+    #appLockOverlay .lock-key-sub:active {
+      background: rgba(255, 255, 255, 0.1);
+      transform: scale(0.92);
+    }
+    #appLockOverlay .lock-faceid-pill {
+      background: rgba(14, 165, 233, 0.14);
+      border: 1px solid rgba(125, 211, 252, 0.42);
+      color: #e0f2fe;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 8px 24px rgba(14, 165, 233, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+    #appLockOverlay .lock-faceid-pill:active {
+      transform: scale(0.95);
+      background: rgba(56, 189, 248, 0.28);
+    }
+    #appLockOverlay .lock-footprint-bg {
+      color: rgba(125, 211, 252, 0.11);
+    }
 
     /* ============================================================
        🦖 哥吉拉雙主題系統：晴空亮白 (daylight，預設) vs 深海覺醒 (atomic-dark)
@@ -244,21 +300,37 @@
     }
     html[data-theme="daylight"] #appLockOverlay,
     html[data-theme="daylight"] #privacyVeil {
-      background: linear-gradient(180deg, #e0f2fe 0%, #f8fafc 45%, #f1f5f9 100%) !important;
+      background: radial-gradient(circle at 50% 14%, rgba(239, 68, 68, 0.14) 0%, transparent 32%),
+                  linear-gradient(180deg, #bae6fd 0%, #e0f2fe 38%, #f8fafc 100%) !important;
     }
     html[data-theme="daylight"] #appLockOverlay h2 {
-      color: #0f172a !important;
+      color: #0c4a6e !important;
+    }
+    html[data-theme="daylight"] #appLockOverlay #lockSubtitle {
+      color: #475569 !important;
     }
     html[data-theme="daylight"] #appLockOverlay .lock-key-btn {
-      background-color: #ffffff !important;
-      border-color: #cbd5e1 !important;
-      color: #0f172a !important;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+      background: rgba(255, 255, 255, 0.78) !important;
+      border-color: rgba(14, 165, 233, 0.24) !important;
+      color: #0c4a6e !important;
+      box-shadow: 0 6px 16px rgba(3, 105, 161, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+    }
+    html[data-theme="daylight"] #appLockOverlay .lock-key-btn span.key-alpha {
+      color: #64748b !important;
     }
     html[data-theme="daylight"] #appLockOverlay .lock-key-sub {
-      background-color: #e2e8f0 !important;
-      border-color: #cbd5e1 !important;
+      background: transparent !important;
+      border-color: transparent !important;
       color: #475569 !important;
+    }
+    html[data-theme="daylight"] #appLockOverlay .lock-faceid-pill {
+      background: rgba(255, 255, 255, 0.86) !important;
+      border-color: rgba(14, 165, 233, 0.45) !important;
+      color: #0369a1 !important;
+      box-shadow: 0 8px 22px rgba(3, 105, 161, 0.14) !important;
+    }
+    html[data-theme="daylight"] #appLockOverlay .lock-footprint-bg {
+      color: rgba(3, 105, 161, 0.10) !important;
     }
     /* 亮白主題下的綠/紅文字提高對比度 */
     html[data-theme="daylight"] main > *:not(#heroAssetCard) .text-emerald-400,
@@ -330,60 +402,98 @@
   </div>
 
   <!-- ===============================
-       全螢幕安全鎖定畫面 (PIN 碼 + Face ID)
+       全螢幕安全鎖定畫面 (1974 哥吉拉腳印 × iOS 圓形毛玻璃鍵盤 × 精緻 Face ID 膠囊)
        =============================== -->
-  <div id="appLockOverlay" class="fixed inset-0 z-[100] bg-[#090d16] hidden flex flex-col items-center justify-between px-6 safe-top safe-bottom">
-    <div class="absolute inset-0 overflow-hidden pointer-events-none">
-      <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl"></div>
+  <div id="appLockOverlay" class="fixed inset-0 z-[100] hidden flex flex-col items-center justify-between px-6 safe-top safe-bottom overflow-hidden">
+    <!-- 背景：1974 哥吉拉三趾大腳印足跡 ＋ 沖繩浮世繪微浪 -->
+    <div class="absolute inset-0 overflow-hidden pointer-events-none select-none" aria-hidden="true">
+      <!-- 腳印 1 (左下) -->
+      <svg class="lock-footprint-bg absolute -left-6 bottom-20 w-36 h-36 -rotate-[22deg]" viewBox="0 0 100 100" fill="currentColor">
+        <path d="M27 42 C18 32 16 18 22 10 C28 16 33 28 36 39 Z"/>
+        <path d="M50 35 C44 21 46 8 52 3 C58 10 59 22 57 35 Z"/>
+        <path d="M71 42 C68 30 73 17 81 11 C85 20 82 33 76 44 Z"/>
+        <path d="M32 48 C44 42 60 42 70 49 C78 58 76 76 66 86 C56 94 42 93 33 85 C23 76 23 57 32 48 Z"/>
+      </svg>
+      <!-- 腳印 2 (右中) -->
+      <svg class="lock-footprint-bg absolute -right-5 top-[42%] w-40 h-40 rotate-[18deg]" viewBox="0 0 100 100" fill="currentColor">
+        <path d="M27 42 C18 32 16 18 22 10 C28 16 33 28 36 39 Z"/>
+        <path d="M50 35 C44 21 46 8 52 3 C58 10 59 22 57 35 Z"/>
+        <path d="M71 42 C68 30 73 17 81 11 C85 20 82 33 76 44 Z"/>
+        <path d="M32 48 C44 42 60 42 70 49 C78 58 76 76 66 86 C56 94 42 93 33 85 C23 76 23 57 32 48 Z"/>
+      </svg>
+      <!-- 腳印 3 (左上) -->
+      <svg class="lock-footprint-bg absolute -left-8 top-12 w-32 h-32 -rotate-[16deg] opacity-80" viewBox="0 0 100 100" fill="currentColor">
+        <path d="M27 42 C18 32 16 18 22 10 C28 16 33 28 36 39 Z"/>
+        <path d="M50 35 C44 21 46 8 52 3 C58 10 59 22 57 35 Z"/>
+        <path d="M71 42 C68 30 73 17 81 11 C85 20 82 33 76 44 Z"/>
+        <path d="M32 48 C44 42 60 42 70 49 C78 58 76 76 66 86 C56 94 42 93 33 85 C23 76 23 57 32 48 Z"/>
+      </svg>
+      <!-- 腳印 4 (右上微光) -->
+      <svg class="lock-footprint-bg absolute right-4 top-6 w-24 h-24 rotate-[26deg] opacity-65" viewBox="0 0 100 100" fill="currentColor">
+        <path d="M27 42 C18 32 16 18 22 10 C28 16 33 28 36 39 Z"/>
+        <path d="M50 35 C44 21 46 8 52 3 C58 10 59 22 57 35 Z"/>
+        <path d="M71 42 C68 30 73 17 81 11 C85 20 82 33 76 44 Z"/>
+        <path d="M32 48 C44 42 60 42 70 49 C78 58 76 76 66 86 C56 94 42 93 33 85 C23 76 23 57 32 48 Z"/>
+      </svg>
+      <!-- 底部沖繩浪紋剪影 -->
+      <svg class="lock-footprint-bg absolute bottom-0 left-0 right-0 w-full h-24 opacity-60" viewBox="0 0 400 90" preserveAspectRatio="none" fill="currentColor">
+        <path d="M0 55 Q 50 18, 100 50 T 200 48 T 300 52 T 400 42 L 400 90 L 0 90 Z"/>
+      </svg>
     </div>
 
-    <!-- 上半部：圖示、狀態與 PIN 圓點 -->
-    <div class="relative z-10 w-full max-w-xs flex flex-col items-center pt-8 sm:pt-10 space-y-4">
-      <div class="w-16 h-16 rounded-3xl overflow-hidden border border-sky-500/40 shadow-2xl shadow-sky-500/20">
-        <img id="lockAppIcon" src="./apple-touch-icon.png?v=1974" alt="App Icon" class="w-full h-full object-cover">
+    <!-- 上半部：1974 浮世繪徽章、狀態、哥吉拉腳印密碼指示器、精緻毛玻璃 Face ID 膠囊 -->
+    <div class="relative z-10 w-full max-w-xs flex flex-col items-center pt-6 sm:pt-8 space-y-3">
+      <div class="relative">
+        <div class="absolute -inset-2 rounded-[28px] bg-gradient-to-tr from-sky-400/30 via-rose-500/20 to-amber-400/25 blur-md"></div>
+        <div class="relative w-[72px] h-[72px] rounded-[22px] overflow-hidden border-2 border-sky-300/60 shadow-2xl">
+          <img id="lockAppIcon" src="./apple-touch-icon.png?v=1974" alt="App Icon" class="w-full h-full object-cover">
+        </div>
       </div>
+
       <div class="text-center space-y-1">
-        <div class="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full bg-sky-500/10 border border-sky-500/30 text-sky-400 text-[10px] font-bold">
+        <div class="inline-flex items-center space-x-1.5 px-3 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/35 text-sky-400 text-[10px] font-bold tracking-wide">
           <span>🛡️</span>
           <span>太空鈦防線已啟動</span>
         </div>
-        <h2 class="text-lg font-bold text-white tracking-tight pt-1">1974 哥吉拉資產鎖定</h2>
-        <p id="lockSubtitle" class="text-xs text-slate-400">西薩王結界守護 · 請驗證身份解鎖</p>
+        <h2 class="text-lg font-black text-white tracking-tight pt-0.5">1974 哥吉拉資產鎖定</h2>
+        <p id="lockSubtitle" class="text-[11px] text-slate-400">西薩王結界守護 · 請驗證身份解鎖</p>
       </div>
 
-      <!-- PIN 圓點指示器 -->
-      <div id="lockPinDots" class="flex items-center justify-center space-x-3.5 py-3"></div>
+      <!-- 🐾 哥吉拉三趾腳印密碼指示器 -->
+      <div id="lockPinDots" class="flex items-center justify-center space-x-3.5 py-2"></div>
 
       <!-- 錯誤或冷卻提示 -->
-      <p id="lockErrorMsg" class="text-xs text-rose-400 font-medium min-h-[18px] text-center"></p>
+      <p id="lockErrorMsg" class="text-[11px] text-rose-400 font-semibold min-h-[16px] text-center"></p>
 
-      <!-- Face ID / 生物辨識主按鈕 (有綁定時顯示) -->
-      <button type="button" id="lockBiometricBtn" onclick="unlockWithBiometric()" class="hidden w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-black text-sm shadow-lg shadow-emerald-500/25 active:scale-95 transition flex items-center justify-center space-x-2">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M7 3H5a2 2 0 00-2 2v2m14-4h2a2 2 0 012 2v2M7 21H5a2 2 0 01-2-2v-2m14 4h2a2 2 0 002-2v-2M9 9h.01M15 9h.01M12 10v3m-3 3c1 .8 2 1.2 3 1.2s2-.4 3-1.2"/>
-        </svg>
-        <span>使用 Face ID / 生物辨識解鎖</span>
+      <!-- ✨ 精緻毛玻璃 Face ID 膠囊按鈕 (有綁定時顯示，告別突兀綠條框) -->
+      <button type="button" id="lockBiometricBtn" onclick="unlockWithBiometric()" class="lock-faceid-pill hidden inline-flex items-center space-x-2.5 pl-2.5 pr-5 py-2 rounded-full font-bold text-xs tracking-wide transition-all">
+        <span class="w-7 h-7 rounded-full bg-sky-400/20 border border-sky-400/40 flex items-center justify-center text-sky-400">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 3H5a2 2 0 00-2 2v2m14-4h2a2 2 0 012 2v2M7 21H5a2 2 0 01-2-2v-2m14 4h2a2 2 0 002-2v-2M9 9h.01M15 9h.01M12 10v3m-3 3c1 .8 2 1.2 3 1.2s2-.4 3-1.2"/>
+          </svg>
+        </span>
+        <span>使用 Face ID 快速解鎖</span>
       </button>
     </div>
 
-    <!-- 中下半部：觸控數字鍵盤 -->
-    <div class="relative z-10 w-full max-w-[270px] space-y-3 pb-4">
-      <div class="grid grid-cols-3 gap-3">
-        <button type="button" onclick="appendLockPinDigit('1')" class="lock-key-btn h-14 rounded-2xl bg-slate-800/80 hover:bg-slate-700/80 active:scale-95 border border-slate-700/60 text-xl font-bold text-white transition">1</button>
-        <button type="button" onclick="appendLockPinDigit('2')" class="lock-key-btn h-14 rounded-2xl bg-slate-800/80 hover:bg-slate-700/80 active:scale-95 border border-slate-700/60 text-xl font-bold text-white transition">2</button>
-        <button type="button" onclick="appendLockPinDigit('3')" class="lock-key-btn h-14 rounded-2xl bg-slate-800/80 hover:bg-slate-700/80 active:scale-95 border border-slate-700/60 text-xl font-bold text-white transition">3</button>
-        <button type="button" onclick="appendLockPinDigit('4')" class="lock-key-btn h-14 rounded-2xl bg-slate-800/80 hover:bg-slate-700/80 active:scale-95 border border-slate-700/60 text-xl font-bold text-white transition">4</button>
-        <button type="button" onclick="appendLockPinDigit('5')" class="lock-key-btn h-14 rounded-2xl bg-slate-800/80 hover:bg-slate-700/80 active:scale-95 border border-slate-700/60 text-xl font-bold text-white transition">5</button>
-        <button type="button" onclick="appendLockPinDigit('6')" class="lock-key-btn h-14 rounded-2xl bg-slate-800/80 hover:bg-slate-700/80 active:scale-95 border border-slate-700/60 text-xl font-bold text-white transition">6</button>
-        <button type="button" onclick="appendLockPinDigit('7')" class="lock-key-btn h-14 rounded-2xl bg-slate-800/80 hover:bg-slate-700/80 active:scale-95 border border-slate-700/60 text-xl font-bold text-white transition">7</button>
-        <button type="button" onclick="appendLockPinDigit('8')" class="lock-key-btn h-14 rounded-2xl bg-slate-800/80 hover:bg-slate-700/80 active:scale-95 border border-slate-700/60 text-xl font-bold text-white transition">8</button>
-        <button type="button" onclick="appendLockPinDigit('9')" class="lock-key-btn h-14 rounded-2xl bg-slate-800/80 hover:bg-slate-700/80 active:scale-95 border border-slate-700/60 text-xl font-bold text-white transition">9</button>
-        <button type="button" onclick="clearLockPinInput()" class="lock-key-sub h-14 rounded-2xl bg-slate-900/70 hover:bg-slate-800 active:scale-95 border border-slate-800 text-xs font-bold text-slate-400 transition">清除</button>
-        <button type="button" onclick="appendLockPinDigit('0')" class="lock-key-btn h-14 rounded-2xl bg-slate-800/80 hover:bg-slate-700/80 active:scale-95 border border-slate-700/60 text-xl font-bold text-white transition">0</button>
-        <button type="button" onclick="backspaceLockPinDigit()" class="lock-key-sub h-14 rounded-2xl bg-slate-900/70 hover:bg-slate-800 active:scale-95 border border-slate-800 text-base font-bold text-slate-300 transition">⌫</button>
+    <!-- 中下半部：iOS 原生圓形毛玻璃數字鍵盤 -->
+    <div class="relative z-10 w-full max-w-[260px] space-y-3 pb-3">
+      <div class="grid grid-cols-3 gap-x-5 gap-y-3.5 place-items-center">
+        <button type="button" onclick="appendLockPinDigit('1')" class="lock-key-btn flex flex-col items-center justify-center text-white transition-all"><span class="text-2xl font-semibold leading-none">1</span><span class="key-alpha text-[8px] tracking-[0.2em] text-slate-400/80 mt-0.5">&nbsp;</span></button>
+        <button type="button" onclick="appendLockPinDigit('2')" class="lock-key-btn flex flex-col items-center justify-center text-white transition-all"><span class="text-2xl font-semibold leading-none">2</span><span class="key-alpha text-[8px] tracking-[0.2em] text-slate-400/80 mt-0.5">ABC</span></button>
+        <button type="button" onclick="appendLockPinDigit('3')" class="lock-key-btn flex flex-col items-center justify-center text-white transition-all"><span class="text-2xl font-semibold leading-none">3</span><span class="key-alpha text-[8px] tracking-[0.2em] text-slate-400/80 mt-0.5">DEF</span></button>
+        <button type="button" onclick="appendLockPinDigit('4')" class="lock-key-btn flex flex-col items-center justify-center text-white transition-all"><span class="text-2xl font-semibold leading-none">4</span><span class="key-alpha text-[8px] tracking-[0.2em] text-slate-400/80 mt-0.5">GHI</span></button>
+        <button type="button" onclick="appendLockPinDigit('5')" class="lock-key-btn flex flex-col items-center justify-center text-white transition-all"><span class="text-2xl font-semibold leading-none">5</span><span class="key-alpha text-[8px] tracking-[0.2em] text-slate-400/80 mt-0.5">JKL</span></button>
+        <button type="button" onclick="appendLockPinDigit('6')" class="lock-key-btn flex flex-col items-center justify-center text-white transition-all"><span class="text-2xl font-semibold leading-none">6</span><span class="key-alpha text-[8px] tracking-[0.2em] text-slate-400/80 mt-0.5">MNO</span></button>
+        <button type="button" onclick="appendLockPinDigit('7')" class="lock-key-btn flex flex-col items-center justify-center text-white transition-all"><span class="text-2xl font-semibold leading-none">7</span><span class="key-alpha text-[8px] tracking-[0.2em] text-slate-400/80 mt-0.5">PQRS</span></button>
+        <button type="button" onclick="appendLockPinDigit('8')" class="lock-key-btn flex flex-col items-center justify-center text-white transition-all"><span class="text-2xl font-semibold leading-none">8</span><span class="key-alpha text-[8px] tracking-[0.2em] text-slate-400/80 mt-0.5">TUV</span></button>
+        <button type="button" onclick="appendLockPinDigit('9')" class="lock-key-btn flex flex-col items-center justify-center text-white transition-all"><span class="text-2xl font-semibold leading-none">9</span><span class="key-alpha text-[8px] tracking-[0.2em] text-slate-400/80 mt-0.5">WXYZ</span></button>
+        <button type="button" onclick="clearLockPinInput()" class="lock-key-sub flex items-center justify-center text-xs font-bold text-slate-400 transition-all">清除</button>
+        <button type="button" onclick="appendLockPinDigit('0')" class="lock-key-btn flex items-center justify-center text-2xl font-semibold text-white transition-all">0</button>
+        <button type="button" onclick="backspaceLockPinDigit()" class="lock-key-sub flex items-center justify-center text-lg font-bold text-slate-300 transition-all">⌫</button>
       </div>
       <div class="text-center pt-1">
-        <button type="button" onclick="forgotPinResetLocal()" class="text-[11px] text-slate-500 hover:text-slate-300 underline underline-offset-2">忘記 PIN 碼？清除本機設定重置</button>
+        <button type="button" onclick="forgotPinResetLocal()" class="text-[11px] text-slate-500 hover:text-sky-400 underline underline-offset-2 transition">忘記 PIN 碼？清除本機設定重置</button>
       </div>
     </div>
   </div>
@@ -1446,15 +1556,31 @@
       const container = document.getElementById('lockPinDots');
       if (!container) return;
       const targetLen = getLockPinLength();
+      const isDaylight = getAppTheme() === 'daylight';
       let html = '';
       for (let i = 0; i < targetLen; i++) {
         const filled = i < lockPinBuffer.length;
-        const dotClass = isError
-          ? 'w-3.5 h-3.5 rounded-full bg-rose-500 border border-rose-400 shadow-md shadow-rose-500/40 transition-all'
-          : filled
-            ? 'w-3.5 h-3.5 rounded-full bg-emerald-400 border border-emerald-300 shadow-md shadow-emerald-500/40 scale-110 transition-all'
-            : 'w-3.5 h-3.5 rounded-full bg-slate-800 border border-slate-600 transition-all';
-        html += `<span class="${dotClass}"></span>`;
+        const tilt = (i % 2 === 0) ? '-rotate-6' : 'rotate-6';
+        let colorStyle = isDaylight ? 'text-sky-900/20' : 'text-sky-200/20';
+        let extraCls = '';
+        if (isError) {
+          colorStyle = 'text-rose-500 drop-shadow-[0_0_8px_rgba(244,63,94,0.8)]';
+        } else if (filled) {
+          colorStyle = isDaylight
+            ? 'text-sky-600 drop-shadow-[0_0_8px_rgba(2,132,199,0.55)]'
+            : 'text-sky-400 drop-shadow-[0_0_10px_rgba(56,189,248,0.9)]';
+          extraCls = (i === lockPinBuffer.length - 1) ? 'animate-kaiju-stomp' : 'scale-105';
+        }
+        html += `
+          <span class="inline-flex items-center justify-center w-7 h-7 transition-all duration-200 ${tilt} ${colorStyle} ${extraCls}">
+            <svg class="w-6 h-6" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true">
+              <path d="M27 42 C18 32 16 18 22 10 C28 16 33 28 36 39 Z"/>
+              <path d="M50 35 C44 21 46 8 52 3 C58 10 59 22 57 35 Z"/>
+              <path d="M71 42 C68 30 73 17 81 11 C85 20 82 33 76 44 Z"/>
+              <path d="M32 48 C44 42 60 42 70 49 C78 58 76 76 66 86 C56 94 42 93 33 85 C23 76 23 57 32 48 Z"/>
+            </svg>
+          </span>
+        `;
       }
       container.innerHTML = html;
       if (isError) {
