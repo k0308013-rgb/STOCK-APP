@@ -213,6 +213,173 @@ function backupTransactionRow(ss, actionLabel, rowIndex, oldRowValues, note) {
 }
 
 /**
+ * 動態偵測「資產總覽與總報酬」的持股區塊邊界與總結列號（不再寫死第 15/18/19/20 列）
+ */
+function findOverviewBounds(overviewSheet) {
+  const maxScan = Math.min(80, Math.max(20, overviewSheet.getLastRow() - 5));
+  const colA = overviewSheet.getRange(6, 1, maxScan, 1).getValues();
+
+  let summaryHeaderRow = -1;
+  let costRow = -1;
+  let mvRow = -1;
+  let retRow = -1;
+  let usdCashRow = -1;
+  let lastHoldingRow = 6;
+
+  for (let i = 0; i < colA.length; i++) {
+    const rowNum = 6 + i;
+    const text = String(colA[i][0] || '').trim();
+
+    if (summaryHeaderRow === -1 && (text.indexOf('二、全球總資產') !== -1 || text.indexOf('總資產總報酬對比') !== -1)) {
+      summaryHeaderRow = rowNum;
+    }
+    if (text.indexOf('累計總投入成本') !== -1) costRow = rowNum;
+    if (text.indexOf('目前總市值') !== -1 && rowNum > 10) mvRow = rowNum;
+    if (text.indexOf('總報酬率') !== -1 && rowNum > 10) retRow = rowNum;
+
+    if (summaryHeaderRow === -1 && text !== '') {
+      lastHoldingRow = rowNum;
+      if (text === 'USD現金') usdCashRow = rowNum;
+    }
+  }
+
+  return {
+    lastHoldingRow: lastHoldingRow >= 6 ? lastHoldingRow : 15,
+    usdCashRow: usdCashRow,
+    summaryHeaderRow: summaryHeaderRow !== -1 ? summaryHeaderRow : 17,
+    costRow: costRow !== -1 ? costRow : 18,
+    mvRow: mvRow !== -1 ? mvRow : 19,
+    retRow: retRow !== -1 ? retRow : 20
+  };
+}
+
+/**
+ * 若某標的尚未出現在「資產總覽與總報酬」，自動插入一列並補齊所有即時股價與統計公式
+ */
+function ensureTickerInOverview(overviewSheet, ticker, market, fallbackPrice) {
+  const cleanTicker = String(ticker || '').trim();
+  if (!cleanTicker) return false;
+
+  const bounds = findOverviewBounds(overviewSheet);
+  const existingCount = Math.max(1, bounds.lastHoldingRow - 5);
+  const existingVals = overviewSheet.getRange(6, 1, existingCount, 1).getValues();
+  const targetKey = cleanTicker.toUpperCase();
+
+  for (let i = 0; i < existingVals.length; i++) {
+    if (String(existingVals[i][0] || '').trim().toUpperCase() === targetKey) {
+      return false; // 已存在，不重複新增
+    }
+  }
+
+  // 優先插在 USD現金 前一列（讓 SUM(H6:H15) 與跨頁參照自動擴展），否則插在最後持股下一列
+  const insertRow = (bounds.usdCashRow >= 7) ? bounds.usdCashRow : (bounds.lastHoldingRow + 1);
+  overviewSheet.insertRowBefore(insertRow);
+  try {
+    // 防止因前一列隱藏（例如已結清的 VT/VUG）而繼承隱藏屬性
+    overviewSheet.showRows(insertRow, 1);
+  } catch (e) {}
+
+  const r = insertRow;
+  const cleanMarket = String(market || '台股').trim() || '台股';
+  const safeFallback = (Number(fallbackPrice) > 0) ? Number(fallbackPrice) : 0;
+
+  // 智慧即時股價公式：台股優先 GOOGLEFINANCE，若為新型主動式 ETF（如 00981A）自動改抓 Yahoo 股市，最終以最近成交價保底
+  let priceFormula;
+  if (cleanMarket === '美金') {
+    priceFormula = 1;
+  } else if (cleanMarket === '台股') {
+    priceFormula = `=IFERROR(GOOGLEFINANCE("TPE:"&A${r}), IFERROR(VALUE(IMPORTXML("https://tw.stock.yahoo.com/quote/"&A${r}&".TW", "//span[contains(@class,'Fz(32px)')]")), ${safeFallback}))`;
+  } else if (cleanMarket === '英股') {
+    priceFormula = `=IFERROR(GOOGLEFINANCE("LON:"&A${r}), ${safeFallback})`;
+  } else {
+    priceFormula = `=IFERROR(GOOGLEFINANCE(A${r}), ${safeFallback})`;
+  }
+
+  const rowValues = [
+    cleanTicker,
+    cleanMarket,
+    `=SUMIFS('歷史交易明細'!F:F, '歷史交易明細'!B:B, A${r}, '歷史交易明細'!D:D, "買進") + SUMIFS('歷史交易明細'!F:F, '歷史交易明細'!B:B, A${r}, '歷史交易明細'!D:D, "股息再投入") - SUMIFS('歷史交易明細'!F:F, '歷史交易明細'!B:B, A${r}, '歷史交易明細'!D:D, "賣出")`,
+    `=SUMIFS('歷史交易明細'!H:H, '歷史交易明細'!B:B, A${r})`,
+    `=IF(C${r}<=0, 0, D${r}/C${r})`,
+    priceFormula,
+    `=C${r}*F${r}`,
+    `=G${r}*IF(OR(B${r}="美股", B${r}="英股", B${r}="美金"), $B$3, 1)`,
+    '',
+    0,
+    `=IF($Q$4=0, 0, H${r}/$Q$4)`,
+    `=J${r}-K${r}`,
+    `=IF(ABS(L${r})<0.05,"維持",IF(L${r}>0,"偏低：可買入","偏高：可減碼/暫停買"))`,
+    `=L${r}*$Q$4`
+  ];
+
+  // 複製第 8 列（無合併儲存格的標準列）樣式，維持試算表整齊美觀
+  const targetRange = overviewSheet.getRange(r, 1, 1, 14);
+  try {
+    overviewSheet.getRange(8, 1, 1, 14).copyTo(targetRange, SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);
+  } catch (e) {}
+
+  targetRange.setValues([rowValues]);
+
+  // 確保 Q2 / Q3 / Q4 總計範圍涵蓋最新所有持股列
+  const updatedBounds = findOverviewBounds(overviewSheet);
+  const endRow = updatedBounds.lastHoldingRow;
+  try {
+    overviewSheet.getRange('Q2').setFormula(`=SUMIFS(H6:H${endRow}, B6:B${endRow}, "台股")`);
+    overviewSheet.getRange('Q3').setFormula(`=SUMIFS(H6:H${endRow}, B6:B${endRow}, "<>台股")`);
+    overviewSheet.getRange('Q4').setFormula(`=SUM(H6:H${endRow})`);
+  } catch (e) {
+    Logger.log('更新 Q2-Q4 範圍錯誤: ' + e);
+  }
+
+  return true;
+}
+
+/**
+ * 掃描「歷史交易明細」中所有已成交標的，自動把尚未登錄在「資產總覽與總報酬」的新標的補上
+ */
+function syncAllMissingTickersToOverview(ss, txData) {
+  try {
+    const overviewSheet = ss.getSheetByName('資產總覽與總報酬');
+    if (!overviewSheet || !txData || txData.length === 0) return false;
+
+    const tickerMeta = {};
+    for (let i = 0; i < txData.length; i++) {
+      const row = txData[i];
+      const ticker = String(row[1] || '').trim();
+      const market = String(row[2] || '台股').trim();
+      const type = String(row[3] || '').trim();
+      const price = Number(row[4]) || 0;
+      if (ticker && (type === '買進' || type === '賣出' || type === '股息再投入')) {
+        const key = ticker.toUpperCase();
+        if (!tickerMeta[key]) {
+          tickerMeta[key] = { ticker: ticker, market: market, price: price };
+        } else {
+          tickerMeta[key].market = market || tickerMeta[key].market;
+          if (price > 0) tickerMeta[key].price = price;
+        }
+      }
+    }
+
+    let addedAny = false;
+    const keys = Object.keys(tickerMeta);
+    for (let k = 0; k < keys.length; k++) {
+      const info = tickerMeta[keys[k]];
+      if (ensureTickerInOverview(overviewSheet, info.ticker, info.market, info.price)) {
+        addedAny = true;
+      }
+    }
+
+    if (addedAny) {
+      SpreadsheetApp.flush();
+    }
+    return addedAny;
+  } catch (err) {
+    Logger.log('自動同步新標的至資產總覽錯誤: ' + err);
+    return false;
+  }
+}
+
+/**
  * 取得 App 首頁資產儀表板、個別持股明細、歷史紀錄
  */
 function getInitialData() {
@@ -285,29 +452,34 @@ function getInitialData() {
     Logger.log('統計歷史交易錯誤: ' + e);
   }
 
-  // 2. 從「資產總覽與總報酬」讀取即時資產數據與各標的細項
+  // 2. 先自動將「歷史交易明細」中的新標的（例如 00981A）補登至「資產總覽與總報酬」，再動態讀取全部持股
+  syncAllMissingTickersToOverview(ss, txData);
+
   try {
     const overviewSheet = ss.getSheetByName('資產總覽與總報酬');
     if (overviewSheet) {
+      const bounds = findOverviewBounds(overviewSheet);
+
       const rateVal = overviewSheet.getRange('B3').getValue();
       if (typeof rateVal === 'number' && rateVal > 0) usdRate = rateVal;
 
-      const costVal = overviewSheet.getRange('C18').getValue();
+      const costVal = overviewSheet.getRange(bounds.costRow, 3).getValue();
       if (typeof costVal === 'number') totalCost = costVal;
 
-      const valVal = overviewSheet.getRange('C19').getValue();
+      const valVal = overviewSheet.getRange(bounds.mvRow, 3).getValue();
       if (typeof valVal === 'number') totalMarketValue = valVal;
 
-      const retVal = overviewSheet.getRange('C20').getValue();
+      const retVal = overviewSheet.getRange(bounds.retRow, 3).getValue();
       if (typeof retVal === 'number') returnRate = retVal;
 
-      // 讀取第 6 列到第 15 列的各標的部位資訊
+      // 動態讀取第 6 列到最後一筆持股列的各標的部位資訊（自動支援無限擴充新標的！）
       // A:標的, B:市場, C:總股數, D:總投入成本(原幣), E:持股淨成本, F:現價, G:總市值(原幣), H:總市值(TWD), I:目標權重配置, J:目標權重, K:實際權重
-      const stockData = overviewSheet.getRange('A6:K15').getValues();
+      const numHoldingRows = Math.max(1, bounds.lastHoldingRow - 5);
+      const stockData = overviewSheet.getRange(6, 1, numHoldingRows, 11).getValues();
       for (let i = 0; i < stockData.length; i++) {
         const row = stockData[i];
-        const ticker = row[0];
-        const market = row[1];
+        const ticker = String(row[0] || '').trim();
+        const market = String(row[1] || '台股').trim();
         if (!ticker) continue;
 
         const shares = Number(row[2]) || 0;
@@ -475,9 +647,23 @@ function addTransaction(record) {
 
     targetRange.setValues([rowData]);
 
+    // 若為全新標的，立刻自動新增至「資產總覽與總報酬」並補齊即時股價與總市值公式
+    let addedNewTicker = false;
+    try {
+      const overviewSheet = ss.getSheetByName('資產總覽與總報酬');
+      if (overviewSheet && record.ticker) {
+        addedNewTicker = ensureTickerInOverview(overviewSheet, record.ticker, record.market, record.price);
+        if (addedNewTicker) SpreadsheetApp.flush();
+      }
+    } catch (syncErr) {
+      Logger.log('新增標的同步總覽錯誤: ' + syncErr);
+    }
+
     return { 
       success: true, 
-      message: `記帳成功！已新增 [${record.ticker} ${record.type}]` 
+      message: addedNewTicker
+        ? `記帳成功！已新增 [${record.ticker} ${record.type}] 並自動加入資產總覽！`
+        : `記帳成功！已新增 [${record.ticker} ${record.type}]` 
     };
   } catch (err) {
     return { success: false, message: '新增失敗: ' + err.toString() };
