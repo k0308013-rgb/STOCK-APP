@@ -409,8 +409,8 @@ function getInitialData() {
         }
       }
 
-      // 抓取最近 300 筆交易明細（倒序，涵蓋全歷史供搜尋、單一標的戰績與月度統計使用）
-      for (let i = txData.length - 1; i >= 0 && recentRecords.length < 300; i--) {
+      // 抓取全部歷史交易明細（倒序，完全不設筆數上限，供歷史搜尋、單一標的戰績與月度統計完整使用）
+      for (let i = txData.length - 1; i >= 0; i--) {
         const row = txData[i];
         const dateVal = row[0];
         const ticker = row[1];
