@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>指數投資 Portfolio</title>
-  <meta name="app-version" content="2026.12.08-3">
+  <meta name="app-version" content="2026.12.08-4">
   
   <!-- 手機 App 專屬全螢幕模式 (Standalone PWA) -->
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -451,13 +451,17 @@
     }
   </style>
   <script>
-    // 頁面渲染前同步套用主題 + 檢查安全鎖，避免畫面閃爍
+    // 頁面渲染前同步套用主題（支援自動日夜偵測 06:00-18:59 白天 / 19:00-05:59 晚上）+ 檢查安全鎖
     (function preInitThemeAndLock() {
       try {
-        const savedTheme = localStorage.getItem('INVEST_APP_THEME') || 'daylight';
-        document.documentElement.setAttribute('data-theme', savedTheme);
+        const pref = localStorage.getItem('INVEST_APP_THEME') || 'auto';
+        const hour = new Date().getHours();
+        const effectiveTheme = (pref === 'auto')
+          ? ((hour >= 6 && hour < 19) ? 'daylight' : 'atomic-dark')
+          : pref;
+        document.documentElement.setAttribute('data-theme', effectiveTheme);
         const themeMeta = document.querySelector('meta[name="theme-color"]');
-        if (themeMeta) themeMeta.setAttribute('content', savedTheme === 'daylight' ? '#e0f2fe' : '#061325');
+        if (themeMeta) themeMeta.setAttribute('content', effectiveTheme === 'daylight' ? '#e0f2fe' : '#061325');
       } catch (e) {
         document.documentElement.setAttribute('data-theme', 'daylight');
       }
@@ -1509,18 +1513,23 @@
       </div>
 
       <!-- 區塊 0：🎨 1974 哥吉拉外觀主題 & 漲跌顏色設定 -->
-      <div class="space-y-3 border-b border-slate-800 pb-4">
+      <div class="space-y-2.5 border-b border-slate-800 pb-4">
         <span class="text-xs font-bold text-sky-500">🎨 1974 沖繩主題與漲跌慣用色</span>
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" id="themeOptDaylight" onclick="setAppTheme('daylight')" class="py-2 px-2.5 rounded-xl border text-xs font-bold transition flex items-center justify-center space-x-1.5">
+        <div class="grid grid-cols-3 gap-1.5">
+          <button type="button" id="themeOptAuto" onclick="setAppTheme('auto')" class="py-2 px-1.5 rounded-xl border text-[11px] font-bold transition flex items-center justify-center space-x-1 whitespace-nowrap">
+            <span>🌓</span>
+            <span>自動日夜</span>
+          </button>
+          <button type="button" id="themeOptDaylight" onclick="setAppTheme('daylight')" class="py-2 px-1.5 rounded-xl border text-[11px] font-bold transition flex items-center justify-center space-x-1 whitespace-nowrap">
             <span>☀️</span>
             <span>沖繩晴空</span>
           </button>
-          <button type="button" id="themeOptDark" onclick="setAppTheme('atomic-dark')" class="py-2 px-2.5 rounded-xl border text-xs font-bold transition flex items-center justify-center space-x-1.5">
+          <button type="button" id="themeOptDark" onclick="setAppTheme('atomic-dark')" class="py-2 px-1.5 rounded-xl border text-[11px] font-bold transition flex items-center justify-center space-x-1 whitespace-nowrap">
             <span>⚡</span>
             <span>雷電夜戰</span>
           </button>
         </div>
+        <p class="text-[10px] text-slate-400">自動日夜：06:00～18:59 切換沖繩晴空 · 19:00～05:59 切換雷電夜戰</p>
         <div class="grid grid-cols-2 gap-2">
           <button type="button" id="colorOptTW" onclick="setMarketColorMode('TW')" class="py-2 px-2.5 rounded-xl border text-xs font-bold transition flex items-center justify-center space-x-1">
             <span>🇹🇼</span>
@@ -1619,7 +1628,7 @@
       <div class="border-t border-slate-800 pt-4 space-y-2.5">
         <div class="flex items-center justify-between">
           <span class="text-xs font-bold text-sky-500">🚀 APP 版本與即時更新</span>
-          <span id="appVersionDisplay" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-500 border border-sky-500/30">v2026.12.08-3</span>
+          <span id="appVersionDisplay" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-500 border border-sky-500/30">v2026.12.08-4</span>
         </div>
         <p id="appUpdateStatusText" class="text-[10px] text-slate-400 leading-relaxed">
           每次推送新版上 GitHub 後，可在此 1 秒強制更新畫面（不會清除網址、暗號與安全鎖）。
@@ -2242,11 +2251,43 @@
     }
 
     // ===============================
-    // 🎨 哥吉拉主題切換 + 台美漲跌色系引擎 (預設：晴空亮白 + 台股紅漲綠跌)
+    // 🎨 哥吉拉主題切換 (自動日夜 / 沖繩晴空 / 雷電夜戰) + 台美漲跌色系引擎
     // ===============================
-    function getAppTheme() {
-      return localStorage.getItem('INVEST_APP_THEME') || 'daylight';
+    function getAppThemePreference() {
+      return localStorage.getItem('INVEST_APP_THEME') || 'auto';
     }
+
+    function resolveTimeBasedTheme() {
+      const hour = new Date().getHours();
+      return (hour >= 6 && hour < 19) ? 'daylight' : 'atomic-dark';
+    }
+
+    function getAppTheme() {
+      const pref = getAppThemePreference();
+      return pref === 'auto' ? resolveTimeBasedTheme() : pref;
+    }
+
+    let lastAppliedEffectiveTheme = document.documentElement.getAttribute('data-theme') || getAppTheme();
+
+    function syncAutoThemeIfNeeded() {
+      if (getAppThemePreference() !== 'auto') return;
+      const effective = resolveTimeBasedTheme();
+      if (effective !== lastAppliedEffectiveTheme) {
+        refreshThemeAndColorUI();
+        initOrUpdateChart();
+        renderAllocationDonutChart();
+        renderInvestDisciplineChart();
+        if (isAppLockedState) renderLockPinDots(false);
+      }
+    }
+
+    // 每分鐘自動偵測日夜交界 (06:00 / 19:00)，並在回到前景時同步檢查
+    setInterval(syncAutoThemeIfNeeded, 60000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        syncAutoThemeIfNeeded();
+      }
+    });
 
     function isTaiwanColorMode() {
       return (localStorage.getItem('INVEST_COLOR_MODE') || 'TW') === 'TW';
@@ -2284,29 +2325,44 @@
     }
 
     function refreshThemeAndColorUI() {
+      const pref = getAppThemePreference();
       const theme = getAppTheme();
+      lastAppliedEffectiveTheme = theme;
       const isTw = isTaiwanColorMode();
       document.documentElement.setAttribute('data-theme', theme);
       const themeMeta = document.querySelector('meta[name="theme-color"]');
       if (themeMeta) themeMeta.setAttribute('content', theme === 'daylight' ? '#e0f2fe' : '#061325');
 
       const themeIcon = document.getElementById('headerThemeIcon');
-      if (themeIcon) themeIcon.innerText = theme === 'daylight' ? '☀️' : '⚡';
+      const themeBtn = document.getElementById('headerThemeBtn');
+      if (themeIcon) {
+        themeIcon.innerText = pref === 'auto' ? '🌓' : (theme === 'daylight' ? '☀️' : '⚡');
+      }
+      if (themeBtn) {
+        themeBtn.title = pref === 'auto'
+          ? `目前：自動日夜（${theme === 'daylight' ? '白天晴空' : '晚間夜戰'}），點此切換`
+          : '切換 自動日夜 / 沖繩晴空 / 雷電夜戰';
+      }
 
       const heroColorBtn = document.getElementById('heroColorModeBtn');
       if (heroColorBtn) {
         heroColorBtn.innerText = isTw ? '🇹🇼 紅漲綠跌' : '🇺🇸 綠漲紅跌';
       }
 
-      const activeBtnCls = 'py-2 px-2.5 rounded-xl border text-xs font-bold transition flex items-center justify-center space-x-1.5 bg-sky-500/20 text-sky-500 border-sky-500/50';
-      const normalBtnCls = 'py-2 px-2.5 rounded-xl border text-xs font-bold transition flex items-center justify-center space-x-1.5 bg-slate-900 text-slate-400 border-slate-700/70';
+      const activeThemeCls = 'py-2 px-1.5 rounded-xl border text-[11px] font-bold transition flex items-center justify-center space-x-1 whitespace-nowrap bg-sky-500/20 text-sky-500 border-sky-500/50';
+      const normalThemeCls = 'py-2 px-1.5 rounded-xl border text-[11px] font-bold transition flex items-center justify-center space-x-1 whitespace-nowrap bg-slate-900 text-slate-400 border-slate-700/70';
 
+      const optAuto = document.getElementById('themeOptAuto');
       const optLight = document.getElementById('themeOptDaylight');
       const optDark = document.getElementById('themeOptDark');
-      if (optLight && optDark) {
-        optLight.className = theme === 'daylight' ? activeBtnCls : normalBtnCls;
-        optDark.className = theme === 'atomic-dark' ? activeBtnCls : normalBtnCls;
+      if (optAuto && optLight && optDark) {
+        optAuto.className = pref === 'auto' ? activeThemeCls : normalThemeCls;
+        optLight.className = pref === 'daylight' ? activeThemeCls : normalThemeCls;
+        optDark.className = pref === 'atomic-dark' ? activeThemeCls : normalThemeCls;
       }
+
+      const activeBtnCls = 'py-2 px-2.5 rounded-xl border text-xs font-bold transition flex items-center justify-center space-x-1.5 bg-sky-500/20 text-sky-500 border-sky-500/50';
+      const normalBtnCls = 'py-2 px-2.5 rounded-xl border text-xs font-bold transition flex items-center justify-center space-x-1.5 bg-slate-900 text-slate-400 border-slate-700/70';
 
       const optTw = document.getElementById('colorOptTW');
       const optUs = document.getElementById('colorOptUS');
@@ -2316,17 +2372,24 @@
       }
     }
 
-    function setAppTheme(theme) {
-      localStorage.setItem('INVEST_APP_THEME', theme);
+    function setAppTheme(themePref) {
+      localStorage.setItem('INVEST_APP_THEME', themePref);
       refreshThemeAndColorUI();
       initOrUpdateChart();
       renderAllocationDonutChart();
       renderInvestDisciplineChart();
-      showToast(theme === 'daylight' ? '☀️ 已切換「1974 沖繩晴空」主題' : '⚡ 已切換「1974 雷電夜戰」主題', 'success');
+      if (isAppLockedState) renderLockPinDots(false);
+      if (themePref === 'auto') {
+        const nowEff = getAppTheme();
+        showToast(`🌓 已開啟「自動日夜切換」（目前${nowEff === 'daylight' ? '白天：沖繩晴空 ☀️' : '晚間：雷電夜戰 ⚡'}）`, 'success');
+      } else {
+        showToast(themePref === 'daylight' ? '☀️ 已固定為「1974 沖繩晴空」主題' : '⚡ 已固定為「1974 雷電夜戰」主題', 'success');
+      }
     }
 
     function toggleAppTheme() {
-      const next = getAppTheme() === 'daylight' ? 'atomic-dark' : 'daylight';
+      const pref = getAppThemePreference();
+      const next = (pref === 'auto') ? 'daylight' : (pref === 'daylight' ? 'atomic-dark' : 'auto');
       setAppTheme(next);
     }
 
@@ -2346,7 +2409,7 @@
     // ===============================
     // 🚀 APP 版本自動偵測與 1 秒強制更新（破解 iOS PWA 10 分鐘快取，100% 保留設定）
     // ===============================
-    const APP_VERSION = '2026.12.08-3';
+    const APP_VERSION = '2026.12.08-4';
     let pendingRemoteVersion = '';
     let lastUpdateCheckAt = 0;
 
