@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>指數投資 Portfolio</title>
-  <meta name="app-version" content="2026.12.08-5">
+  <meta name="app-version" content="2026.12.08-6">
   
   <!-- 手機 App 專屬全螢幕模式 (Standalone PWA) -->
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,10 +14,10 @@
   <meta name="theme-color" content="#090d16">
 
   <!-- 專屬高解析度 App Icon (1974 沖繩浮世繪哥吉拉版) -->
-  <link id="appIconTouch" rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=1974">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=1974">
-  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=1974">
-  <link rel="manifest" href="./manifest.json?v=1974">
+  <link id="appIconTouch" rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=1974e2b">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=1974e2b">
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=1974e2b">
+  <link rel="manifest" href="./manifest.json?v=1974e2b">
 
   <!-- Tailwind CSS & Chart.js -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -488,7 +488,7 @@
   <div id="privacyVeil" class="fixed inset-0 z-[95] bg-[#090d16]/95 backdrop-blur-2xl hidden flex items-center justify-center">
     <div class="text-center space-y-3">
       <div class="w-16 h-16 mx-auto rounded-3xl overflow-hidden border border-emerald-500/30 shadow-2xl shadow-emerald-500/20">
-        <img src="./apple-touch-icon.png?v=1974" alt="App Icon" class="w-full h-full object-cover">
+        <img src="./apple-touch-icon.png?v=1974e2b" alt="App Icon" class="w-full h-full object-cover">
       </div>
       <p class="text-xs text-slate-400 font-medium tracking-wider">🦁 西薩王結界守護中</p>
     </div>
@@ -562,7 +562,7 @@
       <div class="relative">
         <div class="absolute -inset-2 rounded-[28px] bg-gradient-to-tr from-sky-400/30 via-rose-500/20 to-amber-400/25 blur-md"></div>
         <div class="relative w-[72px] h-[72px] rounded-[22px] overflow-hidden border-2 border-sky-300/60 shadow-2xl">
-          <img id="lockAppIcon" src="./apple-touch-icon.png?v=1974" alt="App Icon" class="w-full h-full object-cover">
+          <img id="lockAppIcon" src="./apple-touch-icon.png?v=1974e2b" alt="App Icon" class="w-full h-full object-cover">
         </div>
       </div>
 
@@ -622,7 +622,7 @@
       <!-- App Icon 與 標題 (融入哥吉拉怪獸資產徽章) -->
       <div class="flex items-center space-x-2.5 min-w-0">
         <div id="headerIconWrap" class="relative w-10 h-10 rounded-2xl overflow-hidden shadow-lg shadow-sky-500/20 flex-shrink-0 border border-sky-400/40">
-          <img id="headerAppIcon" src="./apple-touch-icon.png?v=1974" alt="App Icon" class="w-full h-full object-cover">
+          <img id="headerAppIcon" src="./apple-touch-icon.png?v=1974e2b" alt="App Icon" class="w-full h-full object-cover">
         </div>
         <div class="min-w-0">
           <div class="flex items-center space-x-1.5">
@@ -1628,7 +1628,7 @@
       <div class="border-t border-slate-800 pt-4 space-y-2.5">
         <div class="flex items-center justify-between">
           <span class="text-xs font-bold text-sky-500">🚀 APP 版本與即時更新</span>
-          <span id="appVersionDisplay" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-500 border border-sky-500/30">v2026.12.08-5</span>
+          <span id="appVersionDisplay" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-500 border border-sky-500/30">v2026.12.08-6</span>
         </div>
         <p id="appUpdateStatusText" class="text-[10px] text-slate-400 leading-relaxed">
           每次推送新版上 GitHub 後，可在此 1 秒強制更新畫面（不會清除網址、暗號與安全鎖）。
@@ -2411,7 +2411,7 @@
     // ===============================
     // 🚀 APP 版本自動偵測與 1 秒強制更新（破解 iOS PWA 10 分鐘快取，100% 保留設定）
     // ===============================
-    const APP_VERSION = '2026.12.08-5';
+    const APP_VERSION = '2026.12.08-6';
     let pendingRemoteVersion = '';
     let lastUpdateCheckAt = 0;
 
