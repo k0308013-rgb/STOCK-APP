@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>指數投資 Portfolio</title>
-  <meta name="app-version" content="2026.12.08-7">
+  <meta name="app-version" content="2026.12.08-8">
   
   <!-- 手機 App 專屬全螢幕模式 (Standalone PWA) -->
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -505,20 +505,7 @@
         <path d="M14 38 C14 30 28 24 44 26 C56 14 78 14 92 22 C108 18 128 22 136 30 C146 30 152 34 152 38 Z"/>
       </svg>
 
-      <!-- 3. 昭和 1974 哥吉拉三趾大腳印足跡（清楚立體爪印） -->
-      <svg class="lock-footprint-bg absolute left-3 top-[28%] w-24 h-24 -rotate-[24deg]" viewBox="0 0 100 110" fill="currentColor">
-        <!-- 左趾 + 尖爪 -->
-        <path d="M22 44 C15 36 12 24 16 14 C19 19 24 23 28 27 C31 32 32 39 30 45 Z"/>
-        <path d="M16 14 L11 4 L21 12 Z"/>
-        <!-- 中趾 + 尖爪 -->
-        <path d="M44 38 C42 26 44 15 49 9 C54 15 57 26 55 38 Z"/>
-        <path d="M49 9 L49 0 L54 10 Z"/>
-        <!-- 右趾 + 尖爪 -->
-        <path d="M68 45 C67 37 69 29 74 24 C78 20 82 16 84 13 C88 23 85 36 77 45 Z"/>
-        <path d="M84 13 L90 4 L79 12 Z"/>
-        <!-- 厚實巨獸腳掌肉墊 -->
-        <path d="M27 52 C38 44 62 44 73 52 C82 61 80 82 68 95 C57 104 43 104 32 95 C20 82 18 61 27 52 Z"/>
-      </svg>
+      <!-- 3. 昭和 1974 哥吉拉三趾大腳印足跡（右下裝飾；左上腳印獨立為暗號觸發層） -->
       <svg class="lock-footprint-bg absolute right-3 top-[36%] w-28 h-28 rotate-[20deg]" viewBox="0 0 100 110" fill="currentColor">
         <path d="M22 44 C15 36 12 24 16 14 C19 19 24 23 28 27 C31 32 32 39 30 45 Z"/>
         <path d="M16 14 L11 4 L21 12 Z"/>
@@ -561,6 +548,19 @@
         <path fill="url(#waveSoftFade)" d="M0 54 C48 18, 96 24, 144 50 C192 16, 244 22, 296 48 C336 22, 372 26, 400 42 L400 110 L0 110 Z"/>
       </svg>
     </div>
+
+    <!-- 隱藏安全重置機關：左上角哥吉拉腳印（外人看不出可點擊，連續點 5 次才跳出重置視窗） -->
+    <button type="button" id="secretResetFootprintBtn" onclick="handleSecretFootprintTap()" aria-label="背景裝飾" class="lock-footprint-bg absolute left-3 top-[28%] w-24 h-24 -rotate-[24deg] z-20 bg-transparent border-0 p-0 focus:outline-none cursor-default select-none">
+      <svg class="w-full h-full" viewBox="0 0 100 110" fill="currentColor" aria-hidden="true">
+        <path d="M22 44 C15 36 12 24 16 14 C19 19 24 23 28 27 C31 32 32 39 30 45 Z"/>
+        <path d="M16 14 L11 4 L21 12 Z"/>
+        <path d="M44 38 C42 26 44 15 49 9 C54 15 57 26 55 38 Z"/>
+        <path d="M49 9 L49 0 L54 10 Z"/>
+        <path d="M68 45 C67 37 69 29 74 24 C78 20 82 16 84 13 C88 23 85 36 77 45 Z"/>
+        <path d="M84 13 L90 4 L79 12 Z"/>
+        <path d="M27 52 C38 44 62 44 73 52 C82 61 80 82 68 95 C57 104 43 104 32 95 C20 82 18 61 27 52 Z"/>
+      </svg>
+    </button>
 
     <!-- 上半部：1974 浮世繪徽章、狀態、哥吉拉腳印密碼指示器、精緻毛玻璃 Face ID 膠囊 -->
     <div class="relative z-10 w-full max-w-xs flex flex-col items-center pt-3 sm:pt-5 space-y-2">
@@ -612,9 +612,6 @@
         <button type="button" onclick="clearLockPinInput()" class="lock-key-sub flex items-center justify-center text-xs font-bold text-slate-400 transition-all">清除</button>
         <button type="button" onclick="appendLockPinDigit('0')" class="lock-key-btn flex items-center justify-center text-2xl font-semibold text-white transition-all">0</button>
         <button type="button" onclick="backspaceLockPinDigit()" class="lock-key-sub flex items-center justify-center text-lg font-bold text-slate-300 transition-all">⌫</button>
-      </div>
-      <div class="text-center pt-1">
-        <button type="button" onclick="forgotPinResetLocal()" class="lock-forgot-btn text-[11px] text-slate-400 hover:text-sky-400 underline underline-offset-2 transition font-medium">忘記 PIN 碼？清除本機設定重置</button>
       </div>
     </div>
   </div>
@@ -1633,7 +1630,7 @@
       <div class="border-t border-slate-800 pt-4 space-y-2.5">
         <div class="flex items-center justify-between">
           <span class="text-xs font-bold text-sky-500">🚀 APP 版本與即時更新</span>
-          <span id="appVersionDisplay" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-500 border border-sky-500/30">v2026.12.08-7</span>
+          <span id="appVersionDisplay" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-500 border border-sky-500/30">v2026.12.08-8</span>
         </div>
         <p id="appUpdateStatusText" class="text-[10px] text-slate-400 leading-relaxed">
           每次推送新版上 GitHub 後，可在此 1 秒強制更新畫面（不會清除網址、暗號與安全鎖）。
@@ -2178,6 +2175,24 @@
       }
     }
 
+    let secretFootprintTapCount = 0;
+    let secretFootprintTapTimer = null;
+
+    function handleSecretFootprintTap() {
+      if (!isAppLockedState) return;
+      secretFootprintTapCount += 1;
+      if (secretFootprintTapTimer) clearTimeout(secretFootprintTapTimer);
+      if (secretFootprintTapCount >= 5) {
+        secretFootprintTapCount = 0;
+        forgotPinResetLocal();
+        return;
+      }
+      // 超過 2.5 秒沒繼續按就靜默歸零，外人完全察覺不到機關
+      secretFootprintTapTimer = setTimeout(() => {
+        secretFootprintTapCount = 0;
+      }, 2500);
+    }
+
     function forgotPinResetLocal() {
       const confirmed = confirm(
         '【安全重置提醒】\n\n為保護您的資產隱私，重置 PIN 碼將會一併清除此裝置儲存的：\n1. Google Apps Script 網址\n2. API 安全暗號\n3. 應用程式鎖與生物辨識設定\n\n（不會影響您 Google 試算表內的任何資料）\n\n確定要清除並重新設定嗎？'
@@ -2416,7 +2431,7 @@
     // ===============================
     // 🚀 APP 版本自動偵測與 1 秒強制更新（破解 iOS PWA 10 分鐘快取，100% 保留設定）
     // ===============================
-    const APP_VERSION = '2026.12.08-7';
+    const APP_VERSION = '2026.12.08-8';
     let pendingRemoteVersion = '';
     let lastUpdateCheckAt = 0;
 
