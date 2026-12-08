@@ -409,8 +409,8 @@ function getInitialData() {
         }
       }
 
-      // 抓取最近 30 筆交易明細（倒序）
-      for (let i = txData.length - 1; i >= 0 && recentRecords.length < 30; i--) {
+      // 抓取最近 300 筆交易明細（倒序，涵蓋全歷史供搜尋、單一標的戰績與月度統計使用）
+      for (let i = txData.length - 1; i >= 0 && recentRecords.length < 300; i--) {
         const row = txData[i];
         const dateVal = row[0];
         const ticker = row[1];
@@ -532,23 +532,36 @@ function getInitialData() {
     Logger.log('產生資產走勢錯誤: ' + e);
   }
 
-  // 4. 統計歷年實際已投入成本與本年度儲蓄進度 (比對計畫書目標)
+  // 4. 統計歷年與逐月實際已投入成本 (過濾空白範本列)
   const yearlyInvestedMap = {};
+  const monthlyInvestedMap = {};
   const currentYear = (new Date()).getFullYear();
   let currentYearInvested = 0;
   if (txData && txData.length > 0) {
     for (let i = 0; i < txData.length; i++) {
       const dVal = txData[i][0];
+      const ticker = String(txData[i][1] || '').trim();
+      const type = String(txData[i][3] || '').trim();
       const cost = Number(txData[i][9]) || 0;
+      if (!ticker || !type) continue;
       let yr = null;
+      let mo = null;
       if (dVal instanceof Date) {
         yr = dVal.getFullYear();
+        mo = dVal.getMonth() + 1;
       } else if (dVal) {
         const parts = String(dVal).replace(/-/g, '/').split('/');
-        if (parts.length >= 1) yr = parseInt(parts[0], 10);
+        if (parts.length >= 2) {
+          yr = parseInt(parts[0], 10);
+          mo = parseInt(parts[1], 10);
+        }
       }
       if (yr && !isNaN(yr)) {
         yearlyInvestedMap[yr] = (yearlyInvestedMap[yr] || 0) + cost;
+        if (mo && !isNaN(mo) && mo >= 1 && mo <= 12) {
+          const ymKey = `${yr}-${String(mo).padStart(2, '0')}`;
+          monthlyInvestedMap[ymKey] = (monthlyInvestedMap[ymKey] || 0) + cost;
+        }
         // 優先統計當前系統年或 2026 計畫主年度
         if (yr === currentYear || yr === 2026) {
           currentYearInvested += cost;
@@ -586,6 +599,7 @@ function getInitialData() {
     recentRecords: recentRecords,
     timelineData: timelineData,
     yearlyInvestedMap: yearlyInvestedMap,
+    monthlyInvestedMap: monthlyInvestedMap,
     currentYearInvested: Math.round(currentYearInvested),
     plannedYearlySavings: Math.round(plannedYearlySavings)
   };
