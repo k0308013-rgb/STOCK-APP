@@ -27,14 +27,37 @@
       --sat: env(safe-area-inset-top, 0px);
       --sab: env(safe-area-inset-bottom, 0px);
     }
+    html {
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background-color: #061325;
+    }
+    html[data-theme="daylight"] {
+      background-color: #e0f2fe !important;
+    }
+    html[data-theme="atomic-dark"] {
+      background-color: #061325 !important;
+    }
     body {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
       -webkit-user-select: none;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-      background-color: #090d16;
+      background-color: #061325;
       color: #f1f5f9;
-      overscroll-behavior-y: none;
+    }
+    main {
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
     }
     input, select {
       user-select: text;
@@ -450,7 +473,7 @@
     })();
   </script>
 </head>
-<body class="min-h-screen flex flex-col justify-between selection:bg-emerald-500/30">
+<body class="flex flex-col selection:bg-emerald-500/30">
 
   <!-- ===============================
        背景切換隱私遮罩（防多工預覽偷看）
@@ -585,29 +608,29 @@
   </div>
 
   <!-- ===============================
-       頂部 App Bar
+       頂部 App Bar (原生固定不回彈)
        =============================== -->
-  <header class="sticky top-0 z-40 bg-[#090d16]/90 backdrop-blur-xl border-b border-slate-800/80 px-4 safe-top pb-3">
-    <div class="flex items-center justify-between">
+  <header class="shrink-0 z-40 bg-[#061325]/92 backdrop-blur-xl border-b border-slate-800/80 px-4 safe-top pb-3">
+    <div class="flex items-center justify-between gap-2">
       <!-- App Icon 與 標題 (融入哥吉拉怪獸資產徽章) -->
-      <div class="flex items-center space-x-2.5">
+      <div class="flex items-center space-x-2.5 min-w-0">
         <div id="headerIconWrap" class="relative w-10 h-10 rounded-2xl overflow-hidden shadow-lg shadow-sky-500/20 flex-shrink-0 border border-sky-400/40">
           <img id="headerAppIcon" src="./apple-touch-icon.png?v=1974" alt="App Icon" class="w-full h-full object-cover">
         </div>
-        <div>
+        <div class="min-w-0">
           <div class="flex items-center space-x-1.5">
-            <h1 id="headerAppTitle" class="text-sm sm:text-base font-black tracking-tight text-white flex items-center space-x-1">
+            <h1 id="headerAppTitle" class="text-sm sm:text-base font-black tracking-tight text-white flex items-center space-x-1 whitespace-nowrap">
               <span>指數投資</span>
               <span class="text-sky-400 text-xs" title="1974 昭和哥吉拉版">🦖</span>
             </h1>
-            <span id="headerEnvBadge" class="text-[10px] px-1.5 py-0.5 rounded-full bg-sky-500/15 text-sky-500 font-bold border border-sky-500/30">1974</span>
+            <span id="headerEnvBadge" class="text-[10px] px-1.5 py-0.5 rounded-full bg-sky-500/15 text-sky-500 font-bold border border-sky-500/30 whitespace-nowrap shrink-0">1974</span>
           </div>
-          <p id="headerAppSubtitle" class="text-[11px] text-slate-400">沖繩晴空・磁力複利儀表板</p>
+          <p id="headerAppSubtitle" class="text-[11px] text-slate-400 whitespace-nowrap truncate">1974 沖繩・磁力複利</p>
         </div>
       </div>
 
       <!-- 右側：明暗主題切換、快速鎖定、設定與匯率標籤 -->
-      <div class="flex items-center space-x-1.5">
+      <div class="flex items-center space-x-1.5 shrink-0">
         <button type="button" id="headerThemeBtn" onclick="toggleAppTheme()" title="切換亮白 / 深海覺醒主題" class="text-slate-400 hover:text-sky-500 p-1.5 rounded-xl bg-slate-800/60 border border-slate-700/60 active:scale-95 transition text-xs leading-none">
           <span id="headerThemeIcon">☀️</span>
         </button>
@@ -631,9 +654,9 @@
   </header>
 
   <!-- ===============================
-       主畫面區域
+       主畫面區域 (獨立原生捲動容器)
        =============================== -->
-  <main class="flex-1 overflow-y-auto px-4 pt-3 pb-32 space-y-4 max-w-lg mx-auto w-full">
+  <main class="flex-1 min-h-0 overflow-y-auto overscroll-y-contain custom-scroll px-4 pt-3 pb-32 space-y-4 max-w-lg mx-auto w-full">
 
     <!-- 1. 全球總資產概況卡片 (哥吉拉原子藍白金卡 + 精緻背鰭向量浮水印) -->
     <div id="heroAssetCard" class="relative overflow-hidden rounded-3xl bg-gradient-to-b from-slate-800/90 to-slate-900/95 border border-slate-700/60 p-3.5 sm:p-4 shadow-2xl">
@@ -680,13 +703,13 @@
         <div id="displayHeroNumber" class="text-3xl font-black tracking-tight text-white font-mono leading-tight">
           NT$ --
         </div>
-        <div class="flex items-center justify-between mt-1">
-          <div class="flex items-center space-x-2">
-            <span id="heroLabel" class="text-xs font-bold text-sky-100">全球總資產淨值</span>
-            <span id="chartScrubBadge" class="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-md bg-white/15 text-sky-100 border border-white/25">即時</span>
+        <div class="flex items-center justify-between gap-1.5 mt-1">
+          <div class="flex items-center space-x-1.5 min-w-0 flex-wrap gap-y-1">
+            <span id="heroLabel" class="text-xs font-bold text-sky-100 whitespace-nowrap">全球總資產淨值</span>
+            <span id="chartScrubBadge" class="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-md bg-white/15 text-sky-100 border border-white/25 whitespace-nowrap">即時</span>
           </div>
           <!-- 台美漲跌色快速切換小膠囊 -->
-          <button type="button" onclick="toggleMarketColorMode()" id="heroColorModeBtn" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-black/25 hover:bg-black/35 text-sky-100 border border-white/20 active:scale-95 transition" title="點擊切換台股紅漲 / 美股綠漲">
+          <button type="button" onclick="toggleMarketColorMode()" id="heroColorModeBtn" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-black/25 hover:bg-black/35 text-sky-100 border border-white/20 active:scale-95 transition whitespace-nowrap shrink-0" title="點擊切換台股紅漲 / 美股綠漲">
             🇹🇼 紅漲綠跌
           </button>
         </div>
@@ -4176,23 +4199,23 @@
                   </div>
                 </div>
 
-                <div>
-                  <div class="flex items-center space-x-1.5">
-                    <span class="font-black text-base text-white font-mono tracking-tight">${h.ticker}</span>
-                    <span class="px-1.5 py-0.2 rounded-full border text-[9px] font-bold ${marketBadge}">${h.market}</span>
-                    <span class="px-1 py-0.2 rounded bg-slate-700/50 text-[9px] text-slate-400 font-mono">${h.weight.toFixed(1)}%</span>
+                <div class="min-w-0">
+                  <div class="flex items-center space-x-1.5 flex-nowrap">
+                    <span class="font-black text-base text-white font-mono tracking-tight whitespace-nowrap">${h.ticker}</span>
+                    <span class="px-1.5 py-0.2 rounded-full border text-[9px] font-bold whitespace-nowrap shrink-0 ${marketBadge}">${h.market}</span>
+                    <span class="px-1 py-0.2 rounded bg-slate-700/50 text-[9px] text-slate-400 font-mono whitespace-nowrap shrink-0">${h.weight.toFixed(1)}%</span>
                   </div>
-                  <div class="text-[11px] text-slate-400 font-mono mt-0.5">
+                  <div class="text-[11px] text-slate-400 font-mono mt-0.5 whitespace-nowrap">
                     $${h.price} · <span class="text-slate-300 font-semibold">${h.shares.toLocaleString()} 股</span>
                   </div>
                 </div>
               </div>
 
               <!-- 右側：總市值 + 損益小膠囊 + 旋轉箭頭 -->
-              <div class="flex items-center space-x-2 text-right">
+              <div class="flex items-center space-x-1.5 text-right shrink-0">
                 <div>
-                  <div class="font-mono font-black text-sm text-white">${displayMV}</div>
-                  <span class="inline-block mt-0.5 px-1.5 py-0.2 rounded-md border text-[9px] font-bold font-mono ${badgeColor}">
+                  <div class="font-mono font-black text-sm text-white whitespace-nowrap">${displayMV}</div>
+                  <span class="inline-block mt-0.5 px-1.5 py-0.2 rounded-md border text-[9px] font-bold font-mono whitespace-nowrap ${badgeColor}">
                     ${displayRate}
                   </span>
                 </div>
