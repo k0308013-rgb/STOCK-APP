@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>指數投資 Portfolio</title>
-  <meta name="app-version" content="2026.12.08-4">
+  <meta name="app-version" content="2026.12.08-5">
   
   <!-- 手機 App 專屬全螢幕模式 (Standalone PWA) -->
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1628,7 +1628,7 @@
       <div class="border-t border-slate-800 pt-4 space-y-2.5">
         <div class="flex items-center justify-between">
           <span class="text-xs font-bold text-sky-500">🚀 APP 版本與即時更新</span>
-          <span id="appVersionDisplay" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-500 border border-sky-500/30">v2026.12.08-4</span>
+          <span id="appVersionDisplay" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-500 border border-sky-500/30">v2026.12.08-5</span>
         </div>
         <p id="appUpdateStatusText" class="text-[10px] text-slate-400 leading-relaxed">
           每次推送新版上 GitHub 後，可在此 1 秒強制更新畫面（不會清除網址、暗號與安全鎖）。
@@ -1891,31 +1891,33 @@
       for (let i = 0; i < targetLen; i++) {
         const filled = i < lockPinBuffer.length;
         const tilt = (i % 2 === 0) ? '-rotate-6' : 'rotate-6';
-        let fillAttr = 'none';
+        let fillAttr = 'transparent';
         let strokeAttr = isDaylight ? '#0369a1' : '#7dd3fc';
-        let opacityCls = 'opacity-45';
+        let strokeW = '4.2';
+        let opStyle = 'opacity: 0.45;';
         let extraCls = '';
 
         if (isError) {
-          fillAttr = '#f43f5e';
-          strokeAttr = '#fb7185';
-          opacityCls = 'opacity-100 drop-shadow-[0_0_10px_rgba(244,63,94,0.85)]';
+          fillAttr = '#e11d48';
+          strokeAttr = '#fecdd3';
+          strokeW = '2.8';
+          opStyle = 'opacity: 1;';
         } else if (filled) {
-          fillAttr = isDaylight ? '#0284c7' : '#38bdf8';
-          strokeAttr = isDaylight ? '#0c4a6e' : '#e0f2fe';
-          opacityCls = isDaylight
-            ? 'opacity-100 drop-shadow-[0_0_8px_rgba(2,132,199,0.55)]'
-            : 'opacity-100 drop-shadow-[0_0_12px_rgba(56,189,248,0.95)]';
+          // 🔥 1974 紅月珊瑚紅實心填滿腳印本體（完全移除 drop-shadow 濾鏡，徹底消除 iOS 反灰正方形底影）
+          fillAttr = isDaylight ? '#ef4444' : '#fb7185';
+          strokeAttr = isDaylight ? '#991b1b' : '#ffe4e6';
+          strokeW = '2.4';
+          opStyle = 'opacity: 1;';
           extraCls = (i === lockPinBuffer.length - 1) ? 'animate-kaiju-stomp' : 'scale-105';
         }
 
-        // 東寶正宗昭和 1974 三趾尖爪巨獸腳印 SVG（空心等待輸入 → 實心發光踏印！）
+        // 東寶正宗昭和 1974 三趾尖爪巨獸腳印 SVG（乾淨無背景框：空心輪廓 → 1974 紅月珊瑚紅實心踏印）
         html += `
-          <span class="inline-flex items-center justify-center w-9 h-9 transition-all duration-200 ${tilt} ${opacityCls} ${extraCls}">
-            <svg class="w-8 h-8" viewBox="0 0 100 110" fill="${fillAttr}" stroke="${strokeAttr}" stroke-width="${filled || isError ? '2.5' : '4.5'}" stroke-linejoin="round" aria-hidden="true">
-              <path d="M22 45 C15 36 12 24 16 14 L11 4 L21 12 C25 18 30 26 31 35 C32 40 31 44 28 46 Z"/>
-              <path d="M44 39 C42 27 44 16 49 9 L49 1 L54 10 C57 17 58 28 55 39 Z"/>
-              <path d="M70 46 C68 38 69 29 74 23 C77 19 80 15 84 13 L90 4 L79 12 C86 22 85 36 77 45 Z"/>
+          <span class="inline-flex items-center justify-center w-9 h-9 bg-transparent transition-transform duration-200 ${tilt} ${extraCls}" style="${opStyle}">
+            <svg class="w-8 h-8 overflow-visible" viewBox="0 0 100 110" fill="${fillAttr}" stroke="${strokeAttr}" stroke-width="${strokeW}" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+              <path d="M25 46 C17 38 14 27 16 17 L10 5 L22 14 C27 21 31 30 31 40 C31 44 29 46 25 46 Z"/>
+              <path d="M44 39 C42 28 43 17 48 10 L50 1 L53 10 C57 17 58 28 56 39 Z"/>
+              <path d="M75 46 C71 46 69 44 69 40 C69 30 73 21 78 14 L90 5 L84 17 C86 27 83 38 75 46 Z"/>
               <path d="M27 54 C38 45 62 45 73 54 C82 63 80 83 68 95 C57 104 43 104 32 95 C20 83 18 63 27 54 Z"/>
             </svg>
           </span>
@@ -2409,7 +2411,7 @@
     // ===============================
     // 🚀 APP 版本自動偵測與 1 秒強制更新（破解 iOS PWA 10 分鐘快取，100% 保留設定）
     // ===============================
-    const APP_VERSION = '2026.12.08-4';
+    const APP_VERSION = '2026.12.08-5';
     let pendingRemoteVersion = '';
     let lastUpdateCheckAt = 0;
 
