@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>指數投資 Portfolio</title>
-  <meta name="app-version" content="2026.12.08-6">
+  <meta name="app-version" content="2026.12.08-7">
   
   <!-- 手機 App 專屬全螢幕模式 (Standalone PWA) -->
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -133,24 +133,21 @@
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
     }
     #appLockOverlay .lock-kaiju-silhouette {
-      color: rgba(56, 189, 248, 0.28);
+      color: rgba(56, 189, 248, 0.15);
     }
     #appLockOverlay .lock-kaiju-fins {
-      color: rgba(56, 189, 248, 0.78);
-      filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.7));
+      color: rgba(56, 189, 248, 0.58);
+      filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.5));
     }
-    #appLockOverlay .lock-wave-back {
-      color: rgba(14, 165, 233, 0.22);
-    }
-    #appLockOverlay .lock-wave-front {
-      color: rgba(2, 132, 199, 0.34);
+    #appLockOverlay .lock-wave-mist {
+      color: rgba(56, 189, 248, 0.22);
     }
     #appLockOverlay .lock-cloud {
-      color: rgba(224, 242, 254, 0.18);
+      color: rgba(224, 242, 254, 0.14);
     }
     #appLockOverlay .lock-key-btn {
-      width: 72px;
-      height: 72px;
+      width: 66px;
+      height: 66px;
       border-radius: 9999px !important;
       background: rgba(7, 25, 47, 0.22);
       border: 1px solid rgba(125, 211, 252, 0.30);
@@ -166,8 +163,8 @@
       transform: scale(0.92);
     }
     #appLockOverlay .lock-key-sub {
-      width: 72px;
-      height: 72px;
+      width: 66px;
+      height: 66px;
       border-radius: 9999px !important;
       background: transparent;
       border: 1px solid rgba(125, 211, 252, 0.16);
@@ -373,17 +370,14 @@
       color: #334155 !important;
     }
     html[data-theme="daylight"] #appLockOverlay .lock-kaiju-silhouette {
-      color: rgba(12, 74, 110, 0.24) !important;
+      color: rgba(12, 74, 110, 0.16) !important;
     }
     html[data-theme="daylight"] #appLockOverlay .lock-kaiju-fins {
-      color: rgba(2, 132, 199, 0.70) !important;
-      filter: drop-shadow(0 0 6px rgba(14, 165, 233, 0.5));
+      color: rgba(2, 132, 199, 0.55) !important;
+      filter: drop-shadow(0 0 6px rgba(14, 165, 233, 0.4));
     }
-    html[data-theme="daylight"] #appLockOverlay .lock-wave-back {
-      color: rgba(14, 165, 233, 0.24) !important;
-    }
-    html[data-theme="daylight"] #appLockOverlay .lock-wave-front {
-      color: rgba(3, 105, 161, 0.30) !important;
+    html[data-theme="daylight"] #appLockOverlay .lock-wave-mist {
+      color: rgba(14, 165, 233, 0.20) !important;
     }
     html[data-theme="daylight"] #appLockOverlay .lock-cloud {
       color: rgba(255, 255, 255, 0.72) !important;
@@ -535,33 +529,44 @@
         <path d="M27 52 C38 44 62 44 73 52 C82 61 80 82 68 95 C57 104 43 104 32 95 C20 82 18 61 27 52 Z"/>
       </svg>
 
-      <!-- 4. 左下破浪而出的 1974 哥吉拉巨獸剪影 ＋ 發光電藍背鰭與磁力閃電 -->
-      <svg class="absolute -left-8 bottom-6 w-64 h-64" viewBox="0 0 240 240" fill="none">
-        <!-- 1974 圓頭無耳哥吉拉側身剪影 -->
-        <path class="lock-kaiju-silhouette" fill="currentColor" d="M20 240 L26 175 C32 145 50 118 68 98 C72 82 76 62 94 52 C110 44 130 48 144 58 C156 66 164 78 162 88 C158 96 144 98 130 98 C144 102 154 108 150 116 C144 124 128 124 114 120 C122 134 134 148 146 164 C156 178 162 206 168 240 Z"/>
+      <!-- 4. 左下自然漸層融入底部的 1974 哥吉拉巨獸剪影 ＋ 發光電藍背鰭（無切斷硬邊） -->
+      <svg class="absolute -left-8 bottom-0 w-60 h-60" viewBox="0 0 240 240" fill="none">
+        <defs>
+          <linearGradient id="kaijuBodyFade" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="currentColor" stop-opacity="1"/>
+            <stop offset="68%" stop-color="currentColor" stop-opacity="0.85"/>
+            <stop offset="100%" stop-color="currentColor" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <!-- 1974 圓頭無耳哥吉拉側身剪影（底部柔焦漸隱，完全融入背景） -->
+        <path class="lock-kaiju-silhouette" fill="url(#kaijuBodyFade)" d="M20 240 L26 175 C32 145 50 118 68 98 C72 82 76 62 94 52 C110 44 130 48 144 58 C156 66 164 78 162 88 C158 96 144 98 130 98 C144 102 154 108 150 116 C144 124 128 124 114 120 C122 134 134 148 146 164 C156 178 162 206 168 240 Z"/>
         <!-- 發光昭和背鰭 -->
         <path class="lock-kaiju-fins" fill="currentColor" d="M62 104 L42 96 L58 84 L48 72 L68 70 L74 88 Z"/>
         <path class="lock-kaiju-fins" fill="currentColor" d="M52 138 L22 128 L44 112 L30 98 L58 104 L62 128 Z"/>
         <path class="lock-kaiju-fins" fill="currentColor" d="M38 176 L10 168 L30 148 L16 134 L46 140 L48 166 Z"/>
         <!-- 1974 磁力閃電電光 -->
-        <path class="lock-kaiju-fins" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M28 84 L16 98 L26 102 L14 120"/>
-        <path class="lock-kaiju-fins" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M168 62 L182 50 L176 64 L192 54"/>
+        <path class="lock-kaiju-fins" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M28 84 L16 98 L26 102 L14 120"/>
+        <path class="lock-kaiju-fins" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M168 62 L182 50 L176 64 L192 54"/>
       </svg>
 
-      <!-- 5. 底部雙層沖繩浮世繪捲浪 -->
-      <svg class="lock-wave-back absolute bottom-0 left-0 right-0 w-full h-32" viewBox="0 0 400 120" preserveAspectRatio="none" fill="currentColor">
-        <path d="M0 78 C35 32, 72 34, 96 68 C122 30, 168 26, 206 64 C244 24, 294 28, 326 66 C354 38, 382 40, 400 58 L400 120 L0 120 Z"/>
-      </svg>
-      <svg class="lock-wave-front absolute bottom-0 left-0 right-0 w-full h-24" viewBox="0 0 400 90" preserveAspectRatio="none" fill="currentColor">
-        <path d="M0 54 C42 20, 88 26, 124 54 C162 18, 212 22, 248 52 C292 16, 344 24, 400 46 L400 90 L0 90 Z"/>
+      <!-- 5. 底部柔焦漸層海浪光帶（向上輕柔微光、向下完全透明融入 iPhone 底部安全區，告別斷層藍塊） -->
+      <svg class="lock-wave-mist absolute bottom-0 left-0 right-0 w-full h-28" viewBox="0 0 400 110" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="waveSoftFade" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="currentColor" stop-opacity="0.95"/>
+            <stop offset="55%" stop-color="currentColor" stop-opacity="0.35"/>
+            <stop offset="100%" stop-color="currentColor" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <path fill="url(#waveSoftFade)" d="M0 54 C48 18, 96 24, 144 50 C192 16, 244 22, 296 48 C336 22, 372 26, 400 42 L400 110 L0 110 Z"/>
       </svg>
     </div>
 
     <!-- 上半部：1974 浮世繪徽章、狀態、哥吉拉腳印密碼指示器、精緻毛玻璃 Face ID 膠囊 -->
-    <div class="relative z-10 w-full max-w-xs flex flex-col items-center pt-6 sm:pt-8 space-y-3">
+    <div class="relative z-10 w-full max-w-xs flex flex-col items-center pt-3 sm:pt-5 space-y-2">
       <div class="relative">
-        <div class="absolute -inset-2 rounded-[28px] bg-gradient-to-tr from-sky-400/30 via-rose-500/20 to-amber-400/25 blur-md"></div>
-        <div class="relative w-[72px] h-[72px] rounded-[22px] overflow-hidden border-2 border-sky-300/60 shadow-2xl">
+        <div class="absolute -inset-2 rounded-[28px] bg-gradient-to-tr from-sky-400/25 via-rose-500/18 to-amber-400/20 blur-md"></div>
+        <div class="relative w-[68px] h-[68px] rounded-[20px] overflow-hidden border-2 border-sky-300/60 shadow-2xl">
           <img id="lockAppIcon" src="./apple-touch-icon.png?v=1974e2b" alt="App Icon" class="w-full h-full object-cover">
         </div>
       </div>
@@ -576,12 +581,12 @@
       </div>
 
       <!-- 🐾 哥吉拉三趾腳印密碼指示器 -->
-      <div id="lockPinDots" class="flex items-center justify-center space-x-3.5 py-2"></div>
+      <div id="lockPinDots" class="flex items-center justify-center space-x-3.5 py-1.5"></div>
 
       <!-- 錯誤或冷卻提示 -->
-      <p id="lockErrorMsg" class="text-[11px] text-rose-400 font-semibold min-h-[16px] text-center"></p>
+      <p id="lockErrorMsg" class="text-[11px] text-rose-400 font-semibold min-h-[14px] text-center -mt-0.5"></p>
 
-      <!-- ✨ 精緻毛玻璃 Face ID 膠囊按鈕 (有綁定時顯示，告別突兀綠條框) -->
+      <!-- ✨ 精緻毛玻璃 Face ID 膠囊按鈕 (與下方數字鍵保持舒適留白) -->
       <button type="button" id="lockBiometricBtn" onclick="unlockWithBiometric()" class="lock-faceid-pill hidden inline-flex items-center space-x-2.5 pl-2.5 pr-5 py-2 rounded-full font-bold text-xs tracking-wide transition-all">
         <span class="w-7 h-7 rounded-full bg-sky-400/20 border border-sky-400/40 flex items-center justify-center text-sky-400">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -592,9 +597,9 @@
       </button>
     </div>
 
-    <!-- 中下半部：iOS 原生圓形毛玻璃數字鍵盤 -->
-    <div class="relative z-10 w-full max-w-[260px] space-y-3 pb-3">
-      <div class="grid grid-cols-3 gap-x-5 gap-y-3.5 place-items-center">
+    <!-- 中下半部：iOS 原生圓形毛玻璃數字鍵盤（往下留出充裕呼吸間距） -->
+    <div class="relative z-10 w-full max-w-[252px] space-y-3 mt-6 pb-2">
+      <div class="grid grid-cols-3 gap-x-5 gap-y-3 place-items-center">
         <button type="button" onclick="appendLockPinDigit('1')" class="lock-key-btn flex flex-col items-center justify-center text-white transition-all"><span class="text-2xl font-semibold leading-none">1</span><span class="key-alpha text-[8px] tracking-[0.2em] text-slate-400/80 mt-0.5">&nbsp;</span></button>
         <button type="button" onclick="appendLockPinDigit('2')" class="lock-key-btn flex flex-col items-center justify-center text-white transition-all"><span class="text-2xl font-semibold leading-none">2</span><span class="key-alpha text-[8px] tracking-[0.2em] text-slate-400/80 mt-0.5">ABC</span></button>
         <button type="button" onclick="appendLockPinDigit('3')" class="lock-key-btn flex flex-col items-center justify-center text-white transition-all"><span class="text-2xl font-semibold leading-none">3</span><span class="key-alpha text-[8px] tracking-[0.2em] text-slate-400/80 mt-0.5">DEF</span></button>
@@ -1628,7 +1633,7 @@
       <div class="border-t border-slate-800 pt-4 space-y-2.5">
         <div class="flex items-center justify-between">
           <span class="text-xs font-bold text-sky-500">🚀 APP 版本與即時更新</span>
-          <span id="appVersionDisplay" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-500 border border-sky-500/30">v2026.12.08-6</span>
+          <span id="appVersionDisplay" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-500 border border-sky-500/30">v2026.12.08-7</span>
         </div>
         <p id="appUpdateStatusText" class="text-[10px] text-slate-400 leading-relaxed">
           每次推送新版上 GitHub 後，可在此 1 秒強制更新畫面（不會清除網址、暗號與安全鎖）。
@@ -2411,7 +2416,7 @@
     // ===============================
     // 🚀 APP 版本自動偵測與 1 秒強制更新（破解 iOS PWA 10 分鐘快取，100% 保留設定）
     // ===============================
-    const APP_VERSION = '2026.12.08-6';
+    const APP_VERSION = '2026.12.08-7';
     let pendingRemoteVersion = '';
     let lastUpdateCheckAt = 0;
 
