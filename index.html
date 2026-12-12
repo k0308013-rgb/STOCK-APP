@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>指數投資 Portfolio</title>
-  <meta name="app-version" content="2026.12.08-8">
+  <meta name="app-version" content="2026.12.12-1">
   
   <!-- 手機 App 專屬全螢幕模式 (Standalone PWA) -->
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -337,7 +337,10 @@
     html[data-theme="daylight"] .modal-surface .bg-slate-950,
     html[data-theme="daylight"] .modal-surface .bg-slate-950\/70,
     html[data-theme="daylight"] .modal-surface .bg-slate-950\/80,
+    html[data-theme="daylight"] .modal-surface .bg-slate-950\/60,
     html[data-theme="daylight"] .modal-surface .bg-slate-900,
+    html[data-theme="daylight"] .modal-surface .bg-slate-900\/90,
+    html[data-theme="daylight"] .modal-surface .bg-slate-900\/60,
     html[data-theme="daylight"] .modal-surface .bg-slate-800 {
       background-color: #f1f5f9 !important;
       border-color: #cbd5e1 !important;
@@ -654,10 +657,11 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
           </svg>
         </button>
-        <div class="flex items-center space-x-1 bg-slate-800/80 border border-slate-700/60 rounded-full px-2 py-1">
+        <button type="button" onclick="openFxAttributionModal()" title="點擊查看「純市場績效 vs 匯差損益」透視表" class="flex items-center space-x-1 bg-slate-800/80 hover:border-sky-400/60 border border-slate-700/60 rounded-full px-2 py-1 active:scale-95 transition cursor-pointer">
           <span class="text-[10px] text-slate-400 font-medium">USD</span>
           <span id="headerUsdRate" class="font-mono text-xs font-bold text-emerald-400">32.40</span>
-        </div>
+          <span class="text-[9px] text-sky-400/90 leading-none">▾</span>
+        </button>
       </div>
     </div>
   </header>
@@ -1341,8 +1345,65 @@
     </div>
   </footer>
 
+  <!-- [MODULAR FEATURE 6] 💱 市場實力 vs 匯差損益透視表 Modal（點擊右上角 USD 匯率彈出，主畫面零雜亂） -->
+  <div id="fxAttributionModal" onclick="handleBackdropClose(event, 'fxAttributionModal')" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-surface bg-slate-900 border border-slate-700 rounded-t-3xl sm:rounded-3xl p-5 max-w-lg w-full max-h-[88vh] overflow-y-auto custom-scroll space-y-4 shadow-2xl">
+      <div class="flex justify-between items-start pb-3 border-b border-slate-800">
+        <div class="space-y-0.5">
+          <div class="flex items-center space-x-2">
+            <span class="text-base">💱</span>
+            <h3 class="text-sm font-black text-white">市場實力 vs 匯差透視表</h3>
+            <span id="fxModalLiveRate" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-500 border border-sky-500/30">USD --</span>
+          </div>
+          <p class="text-[11px] text-slate-400">扣掉匯率波動，一眼看穿在市場上真實賺賠多少</p>
+        </div>
+        <button type="button" onclick="closeFxAttributionModal()" class="text-slate-400 hover:text-white p-1 text-base">✕</button>
+      </div>
+
+      <!-- 全帳戶總損益拆解卡 -->
+      <div class="light-subbox bg-slate-950/70 border border-slate-800 rounded-2xl p-3.5 space-y-3">
+        <div class="flex items-center justify-between text-xs pb-2 border-b border-slate-800/80">
+          <span class="text-slate-400 font-medium">全帳戶帳面總損益（含匯差）</span>
+          <span id="fxTotalBookProfit" class="font-mono font-black text-sm text-white">--</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="p-2.5 rounded-xl bg-slate-900/90 border border-sky-500/30 space-y-0.5">
+            <div class="text-[10px] text-slate-400 font-bold">📈 純市場損益（不含匯差）</div>
+            <div id="fxPureMarketProfit" class="text-sm font-mono font-black text-white">--</div>
+            <div id="fxPureMarketRate" class="text-[10px] font-mono font-bold text-sky-500">純市場報酬 --%</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-900/90 border border-amber-500/30 space-y-0.5">
+            <div class="text-[10px] text-slate-400 font-bold">💱 純匯差損益（美金波動）</div>
+            <div id="fxPureCurrencyProfit" class="text-sm font-mono font-black text-white">--</div>
+            <div id="fxAvgCostRate" class="text-[10px] font-mono text-slate-400">均匯 -- ➔ 今 --</div>
+          </div>
+        </div>
+
+        <p id="fxSummaryVerdict" class="text-[11px] text-slate-300 leading-relaxed bg-slate-900/60 px-3 py-2 rounded-xl border border-slate-800/80">
+          計算中...
+        </p>
+      </div>
+
+      <!-- 個別外幣資產拆解列表 -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-300">🌍 外幣資產逐檔拆解（美股 / 英股 / 美金）</span>
+          <span class="text-[10px] text-slate-400">純市場 ＋ 匯差 ＝ 總損益</span>
+        </div>
+        <div id="fxForeignBreakdownList" class="space-y-2">
+          <div class="text-center py-4 text-xs text-slate-500">暫無外幣持股</div>
+        </div>
+      </div>
+
+      <div class="pt-1">
+        <button type="button" onclick="closeFxAttributionModal()" class="w-full py-2.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:text-white transition">關閉透視表</button>
+      </div>
+    </div>
+  </div>
+
   <!-- [MODULAR FEATURE 2] 🔍 單一標的深度戰績彈窗 Modal -->
-  <div id="tickerDetailModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="tickerDetailModal" onclick="handleBackdropClose(event, 'tickerDetailModal')" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="modal-surface bg-slate-900 border border-slate-700 rounded-t-3xl sm:rounded-3xl p-5 max-w-lg w-full max-h-[88vh] overflow-y-auto custom-scroll space-y-4 shadow-2xl">
       <div class="flex justify-between items-start pb-3 border-b border-slate-800">
         <div class="space-y-1">
@@ -1373,6 +1434,26 @@
           <div class="text-[10px] text-slate-400">成本安全氣囊</div>
           <div id="tdSafetyBuffer" class="text-sm font-mono font-black text-emerald-400 mt-0.5">--%</div>
           <div id="tdAvgPrice" class="text-[9px] font-mono text-slate-400 mt-0.5">均價 $--</div>
+        </div>
+      </div>
+
+      <!-- 海外資產專屬：純市場損益 vs 匯差貢獻拆解（台股自動隱藏，零雜亂） -->
+      <div id="tdFxBreakdownBox" class="hidden light-subbox bg-slate-950/70 border border-amber-500/30 rounded-2xl p-3 space-y-1.5">
+        <div class="flex items-center justify-between text-[10px]">
+          <span class="font-bold text-amber-400">💱 純市場 vs 匯差拆解（不含匯差真實表現）</span>
+          <span id="tdFxAvgRateLabel" class="font-mono text-slate-400">均匯 -- ➔ --</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-[11px] font-mono pt-0.5">
+          <div>
+            <div class="text-[10px] text-slate-400">📈 純市場原幣損益</div>
+            <div id="tdFxMarketVal" class="font-black text-white">--</div>
+            <div id="tdFxMarketSub" class="text-[9px] text-slate-400">--</div>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] text-slate-400">💱 匯率損益貢獻</div>
+            <div id="tdFxCurrencyVal" class="font-black text-white">--</div>
+            <div id="tdFxCurrencySub" class="text-[9px] text-slate-400">純匯差影響</div>
+          </div>
         </div>
       </div>
 
@@ -1630,7 +1711,7 @@
       <div class="border-t border-slate-800 pt-4 space-y-2.5">
         <div class="flex items-center justify-between">
           <span class="text-xs font-bold text-sky-500">🚀 APP 版本與即時更新</span>
-          <span id="appVersionDisplay" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-500 border border-sky-500/30">v2026.12.08-8</span>
+          <span id="appVersionDisplay" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-500 border border-sky-500/30">v2026.12.12-1</span>
         </div>
         <p id="appUpdateStatusText" class="text-[10px] text-slate-400 leading-relaxed">
           每次推送新版上 GitHub 後，可在此 1 秒強制更新畫面（不會清除網址、暗號與安全鎖）。
@@ -2431,7 +2512,7 @@
     // ===============================
     // 🚀 APP 版本自動偵測與 1 秒強制更新（破解 iOS PWA 10 分鐘快取，100% 保留設定）
     // ===============================
-    const APP_VERSION = '2026.12.08-8';
+    const APP_VERSION = '2026.12.12-1';
     let pendingRemoteVersion = '';
     let lastUpdateCheckAt = 0;
 
@@ -3204,6 +3285,33 @@
       bufEl.className = `text-sm font-mono font-black mt-0.5 ${getTrendTextClass(safetyBufferPct >= 0, false)}`;
       document.getElementById('tdAvgPrice').innerText = `均價 $${h.avgCostOrig.toFixed(2)}`;
 
+      // 針對海外／美金資產計算純市場損益 vs 匯差貢獻（台股自動隱藏）
+      const fxBox = document.getElementById('tdFxBreakdownBox');
+      if (fxBox) {
+        if (h.market !== '台股') {
+          const bd = computeHoldingFxBreakdown(h);
+          fxBox.classList.remove('hidden');
+          document.getElementById('tdFxAvgRateLabel').innerText = `均匯 ${bd.avgFx.toFixed(2)} ➔ ${currentUsdRate.toFixed(2)}`;
+
+          const mValEl = document.getElementById('tdFxMarketVal');
+          const mSubEl = document.getElementById('tdFxMarketSub');
+          const cValEl = document.getElementById('tdFxCurrencyVal');
+
+          const mSign = bd.pureMarketProfitTwd >= 0 ? '+' : '';
+          const cSign = bd.fxProfitTwd >= 0 ? '+' : '';
+          mValEl.innerText = isPrivacyMode ? 'NT$ ****' : `${mSign}NT$ ${Math.round(bd.pureMarketProfitTwd).toLocaleString()}`;
+          mValEl.className = `font-black ${getTrendTextClass(bd.pureMarketProfitTwd >= 0, false)}`;
+          mSubEl.innerText = h.market === '美金'
+            ? '現金無股市價差 ($0 USD)'
+            : (isPrivacyMode ? '**% USD' : `${bd.origProfitUsd >= 0 ? '+' : ''}$${bd.origProfitUsd.toFixed(1)} USD (${bd.origReturnPct >= 0 ? '+' : ''}${bd.origReturnPct.toFixed(2)}%)`);
+
+          cValEl.innerText = isPrivacyMode ? 'NT$ ****' : `${cSign}NT$ ${Math.round(bd.fxProfitTwd).toLocaleString()}`;
+          cValEl.className = `font-black ${getTrendTextClass(bd.fxProfitTwd >= 0, false)}`;
+        } else {
+          fxBox.classList.add('hidden');
+        }
+      }
+
       // 篩選出本標的歷次交易紀錄
       const trades = (cachedRecords || []).filter(r => String(r.ticker || '').trim().toUpperCase() === String(h.ticker || '').trim().toUpperCase());
       const buyPrices = trades.filter(r => r.type === '買進' && r.price > 0).map(r => r.price);
@@ -3264,6 +3372,159 @@
     function closeTickerDetailModal() {
       const modal = document.getElementById('tickerDetailModal');
       if (modal) modal.classList.add('hidden');
+    }
+
+    // ==============================================================
+    // [MODULAR FEATURE 6] 💱 市場實力 vs 匯差損益透視引擎
+    // ==============================================================
+    function computeHoldingFxBreakdown(h) {
+      const rateNow = currentUsdRate || 32.4;
+      if (!h || h.market === '台股') {
+        return {
+          isForeign: false,
+          origProfitUsd: 0,
+          origReturnPct: 0,
+          pureMarketProfitTwd: Number(h?.profitTwd) || 0,
+          fxProfitTwd: 0,
+          avgFx: 1
+        };
+      }
+      const costOrig = Number(h.costOrig) || 0;
+      const mvOrig = Number(h.marketValueOrig) || 0;
+      const costTwd = Number(h.costTwd) || 0;
+      const profitTwd = Number(h.profitTwd) || 0;
+
+      // 美金現金本身無股市漲跌（原幣價差為 0，損益 100% 來自匯差）
+      const origProfitUsd = (h.market === '美金') ? 0 : (mvOrig - costOrig);
+      const origReturnPct = (h.market === '美金' || costOrig <= 0) ? 0 : (origProfitUsd / costOrig) * 100;
+      const pureMarketProfitTwd = origProfitUsd * rateNow;
+      const fxProfitTwd = profitTwd - pureMarketProfitTwd;
+      const avgFx = (costOrig > 0 && costTwd > 0) ? (costTwd / costOrig) : rateNow;
+
+      return {
+        isForeign: true,
+        origProfitUsd,
+        origReturnPct,
+        pureMarketProfitTwd,
+        fxProfitTwd,
+        avgFx
+      };
+    }
+
+    function openFxAttributionModal() {
+      const modal = document.getElementById('fxAttributionModal');
+      if (!modal) return;
+
+      const rateNow = currentUsdRate || 32.4;
+      document.getElementById('fxModalLiveRate').innerText = `USD ${rateNow.toFixed(2)}`;
+
+      const activeForeign = (cachedHoldings || []).filter(
+        h => h.market !== '台股' && (h.shares > 0 || h.marketValueTwd > 0)
+      );
+
+      let totalActiveFxProfit = 0;
+      let sumForeignCostOrig = 0;
+      let sumForeignCostTwd = 0;
+
+      const rows = activeForeign.map(h => {
+        const bd = computeHoldingFxBreakdown(h);
+        totalActiveFxProfit += bd.fxProfitTwd;
+        if ((h.costOrig || 0) > 0 && (h.costTwd || 0) > 0) {
+          sumForeignCostOrig += h.costOrig;
+          sumForeignCostTwd += h.costTwd;
+        }
+        return { h, bd };
+      }).sort((a, b) => Math.abs(b.bd.fxProfitTwd) - Math.abs(a.bd.fxProfitTwd));
+
+      const totalBookProfit = cachedTotalMarket - cachedTotalCost;
+      const pureMarketTotalProfit = totalBookProfit - totalActiveFxProfit;
+      const pureMarketTotalRate = cachedTotalCost > 0 ? (pureMarketTotalProfit / cachedTotalCost) * 100 : 0;
+      const overallAvgFx = sumForeignCostOrig > 0 ? (sumForeignCostTwd / sumForeignCostOrig) : rateNow;
+
+      const bookEl = document.getElementById('fxTotalBookProfit');
+      const marketEl = document.getElementById('fxPureMarketProfit');
+      const marketRateEl = document.getElementById('fxPureMarketRate');
+      const fxEl = document.getElementById('fxPureCurrencyProfit');
+      const avgFxEl = document.getElementById('fxAvgCostRate');
+      const verdictEl = document.getElementById('fxSummaryVerdict');
+      const listEl = document.getElementById('fxForeignBreakdownList');
+
+      const fmtSigned = (v) => {
+        if (isPrivacyMode) return 'NT$ ****';
+        const r = Math.round(v) || 0;
+        return `${r >= 0 ? '+' : ''}NT$ ${r.toLocaleString()}`;
+      };
+
+      bookEl.innerText = fmtSigned(totalBookProfit);
+      bookEl.className = `font-mono font-black text-sm ${getTrendTextClass(totalBookProfit >= 0, false)}`;
+
+      marketEl.innerText = fmtSigned(pureMarketTotalProfit);
+      marketEl.className = `text-sm font-mono font-black ${getTrendTextClass(pureMarketTotalProfit >= 0, false)}`;
+      marketRateEl.innerText = `純市場報酬 ${pureMarketTotalRate >= 0 ? '+' : ''}${pureMarketTotalRate.toFixed(2)}%`;
+
+      fxEl.innerText = fmtSigned(totalActiveFxProfit);
+      fxEl.className = `text-sm font-mono font-black ${getTrendTextClass(totalActiveFxProfit >= 0, false)}`;
+      avgFxEl.innerText = `均匯 ${overallAvgFx.toFixed(2)} ➔ 今 ${rateNow.toFixed(2)}`;
+
+      if (verdictEl) {
+        if (isPrivacyMode) {
+          verdictEl.innerText = '👁️ 目前為隱私模式，關閉隱私模式即可查看詳細匯差試算診斷。';
+        } else if (totalActiveFxProfit >= 0) {
+          verdictEl.innerHTML = `💡 扣掉美金匯差多送的 <b>+NT$ ${Math.round(totalActiveFxProfit).toLocaleString()}</b> 後，你在市場上靠投資實力實際${pureMarketTotalProfit >= 0 ? '賺進' : '虧損'} <b>${pureMarketTotalProfit >= 0 ? '+' : ''}NT$ ${Math.round(pureMarketTotalProfit).toLocaleString()}</b>（純市場報酬 <b>${pureMarketTotalRate >= 0 ? '+' : ''}${pureMarketTotalRate.toFixed(2)}%</b>）。`;
+        } else {
+          verdictEl.innerHTML = `💡 你的市場實際實力比帳面更強！你在股市其實${pureMarketTotalProfit >= 0 ? '賺進' : '虧損'} <b>${pureMarketTotalProfit >= 0 ? '+' : ''}NT$ ${Math.round(pureMarketTotalProfit).toLocaleString()}</b>（純市場報酬 <b>${pureMarketTotalRate >= 0 ? '+' : ''}${pureMarketTotalRate.toFixed(2)}%</b>），只是被匯差暫時吃掉了 <b>NT$ ${Math.round(Math.abs(totalActiveFxProfit)).toLocaleString()}</b>。`;
+        }
+      }
+
+      if (listEl) {
+        if (rows.length === 0) {
+          listEl.innerHTML = '<div class="text-center py-4 text-xs text-slate-500">目前無持有外幣資產</div>';
+        } else {
+          listEl.innerHTML = rows.map(({ h, bd }) => {
+            const mCls = getTrendTextClass(bd.pureMarketProfitTwd >= 0, false);
+            const cCls = getTrendTextClass(bd.fxProfitTwd >= 0, false);
+            const origStr = h.market === '美金'
+              ? '現金 ($0 價差)'
+              : (isPrivacyMode ? '**% USD' : `${bd.origProfitUsd >= 0 ? '+' : ''}$${bd.origProfitUsd.toFixed(1)} (${bd.origReturnPct >= 0 ? '+' : ''}${bd.origReturnPct.toFixed(1)}%)`);
+            return `
+              <div class="light-subbox p-3 rounded-2xl bg-slate-950/60 border border-slate-800/80 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center space-x-1.5">
+                    <span class="font-mono font-black text-xs text-white">${h.ticker}</span>
+                    <span class="text-[9px] px-1.5 py-0.2 rounded-full bg-slate-800 text-slate-400 font-bold">${h.market}</span>
+                  </div>
+                  <span class="text-[10px] font-mono text-slate-400">均匯 ${bd.avgFx.toFixed(2)} ➔ ${rateNow.toFixed(2)}</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-[11px] font-mono pt-1 border-t border-slate-800/60">
+                  <div>
+                    <div class="text-[9px] text-slate-400">📈 純市場價差</div>
+                    <div class="font-black ${mCls}">${fmtSigned(bd.pureMarketProfitTwd)}</div>
+                    <div class="text-[9px] text-slate-400">${origStr}</div>
+                  </div>
+                  <div class="text-right">
+                    <div class="text-[9px] text-slate-400">💱 純匯差損益</div>
+                    <div class="font-black ${cCls}">${fmtSigned(bd.fxProfitTwd)}</div>
+                    <div class="text-[9px] text-slate-400">帳面 ${fmtSigned(h.profitTwd)}</div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeFxAttributionModal() {
+      const modal = document.getElementById('fxAttributionModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function handleBackdropClose(event, modalId) {
+      if (event && event.target && event.target.id === modalId) {
+        event.target.classList.add('hidden');
+      }
     }
 
     // ==============================================================
