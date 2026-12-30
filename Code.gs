@@ -145,6 +145,8 @@ function doPost(e) {
       result = updateTransaction(payload);
     } else if (action === 'add') {
       result = addTransaction(payload);
+    } else if (action === 'saveAnnualSnapshot') {
+      result = saveAnnualSnapshot(payload);
     } else {
       result = { success: false, message: '未知的操作指令: ' + action };
     }
@@ -562,32 +564,22 @@ function getInitialData() {
           const ymKey = `${yr}-${String(mo).padStart(2, '0')}`;
           monthlyInvestedMap[ymKey] = (monthlyInvestedMap[ymKey] || 0) + cost;
         }
-        // 優先統計當前系統年或 2026 計畫主年度
-        if (yr === currentYear || yr === 2026) {
+        // 統計當前系統年度投入金額
+        if (yr === currentYear) {
           currentYearInvested += cost;
         }
       }
     }
   }
 
-  // 嘗試讀取「計畫執行與目標診斷」本年度計畫預定投入金額 (安全無拋錯讀取)
+  // 讀取「計畫執行與目標診斷」完整年度戰報與本年度計畫預定投入金額
+  const annualPlan = readAnnualPlanData(ss);
   let plannedYearlySavings = 258000;
-  try {
-    const planSheet = ss.getSheetByName('計畫執行與目標診斷');
-    if (planSheet && planSheet.getLastRow() >= 7) {
-      const maxRows = Math.min(15, planSheet.getLastRow() - 6);
-      const planData = planSheet.getRange(7, 1, maxRows, 3).getValues();
-      for (let p = 0; p < planData.length; p++) {
-        const rowYear = parseInt(planData[p][0], 10);
-        if (rowYear === 2026 || rowYear === currentYear) {
-          const pAmt = Number(planData[p][2]);
-          if (pAmt > 0) plannedYearlySavings = pAmt;
-          break;
-        }
-      }
+  if (annualPlan && annualPlan.rows && annualPlan.rows.length > 0) {
+    const curRow = annualPlan.rows.find(r => r.year === currentYear) || annualPlan.rows.find(r => r.year === 2026);
+    if (curRow && curRow.plannedInvest && curRow.plannedInvest > 0) {
+      plannedYearlySavings = curRow.plannedInvest;
     }
-  } catch (errPlan) {
-    Logger.log('讀取計畫表錯誤: ' + errPlan);
   }
 
   return {
@@ -601,8 +593,217 @@ function getInitialData() {
     yearlyInvestedMap: yearlyInvestedMap,
     monthlyInvestedMap: monthlyInvestedMap,
     currentYearInvested: Math.round(currentYearInvested),
-    plannedYearlySavings: Math.round(plannedYearlySavings)
+    plannedYearlySavings: Math.round(plannedYearlySavings),
+    annualPlan: annualPlan
   };
+}
+
+/**
+ * 讀取「計畫執行與目標診斷」年度計畫表（含活公式偵測與當年真實淨獲利試算）
+ */
+function readAnnualPlanData(ss) {
+  const result = {
+    exists: false,
+    cagrLow: 0.08,
+    cagrHigh: 0.12,
+    rows: []
+  };
+
+  try {
+    const planSheet = ss.getSheetByName('計畫執行與目標診斷');
+    if (!planSheet || planSheet.getLastRow() < 7) return result;
+    result.exists = true;
+
+    const c3Val = Number(planSheet.getRange('C3').getValue());
+    const c4Val = Number(planSheet.getRange('C4').getValue());
+    if (!isNaN(c3Val) && c3Val > 0) result.cagrLow = c3Val;
+    if (!isNaN(c4Val) && c4Val > 0) result.cagrHigh = c4Val;
+
+    const maxRows = Math.min(40, planSheet.getLastRow() - 6);
+    const values = planSheet.getRange(7, 1, maxRows, 11).getValues();
+    const formulasDE = planSheet.getRange(7, 4, maxRows, 2).getFormulas();
+
+    let prevMv = null;
+    let prevCost = null;
+
+    for (let i = 0; i < values.length; i++) {
+      const r = values[i];
+      const yr = parseInt(r[0], 10);
+      if (isNaN(yr) || yr < 2000 || yr > 2150) continue;
+
+      const ageNum = (typeof r[1] === 'number' && !isNaN(r[1])) ? r[1] : null;
+      const plannedNum = (typeof r[2] === 'number' && !isNaN(r[2])) ? r[2] : null;
+      const costNum = (typeof r[3] === 'number' && !isNaN(r[3])) ? r[3] : null;
+      const mvNum = (typeof r[4] === 'number' && !isNaN(r[4])) ? r[4] : null;
+      const newInvNum = (typeof r[5] === 'number' && !isNaN(r[5])) ? r[5] : null;
+      const yoyNum = (typeof r[6] === 'number' && !isNaN(r[6])) ? r[6] : null;
+      const cagrNum = (typeof r[7] === 'number' && !isNaN(r[7])) ? r[7] : null;
+      const cagrDiag = String(r[8] || '').trim();
+      const savingsDiag = String(r[9] || '').trim();
+      const goalProgNum = (typeof r[10] === 'number' && !isNaN(r[10])) ? r[10] : null;
+
+      const fD = String((formulasDE[i] && formulasDE[i][0]) || '').trim();
+      const fE = String((formulasDE[i] && formulasDE[i][1]) || '').trim();
+      const isFormulaCost = fD.indexOf('=') === 0;
+      const isFormulaMv = fE.indexOf('=') === 0;
+      const hasSnapshot = (costNum !== null && mvNum !== null && mvNum > 0);
+
+      let annualNetProfit = null;
+      let cumulativeProfit = null;
+      let isBaseline = false;
+
+      if (hasSnapshot) {
+        cumulativeProfit = mvNum - costNum;
+        if (prevMv === null) {
+          isBaseline = true;
+          annualNetProfit = cumulativeProfit;
+        } else {
+          const effNewInv = (newInvNum !== null) ? newInvNum : (prevCost !== null ? (costNum - prevCost) : 0);
+          annualNetProfit = (mvNum - prevMv) - effNewInv;
+        }
+        prevMv = mvNum;
+        prevCost = costNum;
+      }
+
+      result.rows.push({
+        rowIndex: 7 + i,
+        year: yr,
+        age: ageNum,
+        plannedInvest: plannedNum !== null ? Math.round(plannedNum) : null,
+        totalCost: costNum !== null ? Math.round(costNum) : null,
+        totalMarketValue: mvNum !== null ? Math.round(mvNum) : null,
+        actualNewInvest: newInvNum !== null ? Math.round(newInvNum) : null,
+        annualNetProfit: annualNetProfit !== null ? Math.round(annualNetProfit) : null,
+        cumulativeProfit: cumulativeProfit !== null ? Math.round(cumulativeProfit) : null,
+        yoyRate: yoyNum !== null ? Number((yoyNum * 100).toFixed(2)) : null,
+        cagrRate: cagrNum !== null ? Number((cagrNum * 100).toFixed(2)) : null,
+        cagrDiag: cagrDiag,
+        savingsDiag: savingsDiag,
+        goalProgress: goalProgNum !== null ? Number((goalProgNum * 100).toFixed(2)) : null,
+        isFormulaCost: isFormulaCost,
+        isFormulaMv: isFormulaMv,
+        isBaseline: isBaseline,
+        hasSnapshot: hasSnapshot
+      });
+    }
+  } catch (err) {
+    Logger.log('讀取計畫執行與目標診斷錯誤: ' + err);
+  }
+
+  return result;
+}
+
+/**
+ * 一鍵年度封關定格：將指定年度的年底累計總投入與總市值以純數字寫入「計畫執行與目標診斷」D/E 欄
+ */
+function saveAnnualSnapshot(payload) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const planSheet = ss.getSheetByName('計畫執行與目標診斷');
+    if (!planSheet) {
+      return { success: false, message: '找不到 [計畫執行與目標診斷] 工作表！' };
+    }
+
+    const targetYear = parseInt(payload.year, 10);
+    const totalCost = Number(payload.totalCost);
+    const totalMarketValue = Number(payload.totalMarketValue);
+    const linkNextYear = Boolean(payload.linkNextYear);
+
+    if (isNaN(targetYear) || targetYear < 2000 || targetYear > 2150) {
+      return { success: false, message: '無效的封關年度！' };
+    }
+    if (isNaN(totalCost) || isNaN(totalMarketValue) || totalMarketValue <= 0) {
+      return { success: false, message: '請輸入有效的累計總投入與年底總市值！' };
+    }
+
+    const lastRow = planSheet.getLastRow();
+    const scanRows = Math.max(1, lastRow - 6);
+    const yearCol = planSheet.getRange(7, 1, scanRows, 1).getValues();
+
+    let targetRow = -1;
+    let nextYearRow = -1;
+    for (let i = 0; i < yearCol.length; i++) {
+      const y = parseInt(yearCol[i][0], 10);
+      if (y === targetYear) targetRow = 7 + i;
+      if (y === targetYear + 1) nextYearRow = 7 + i;
+    }
+
+    if (targetRow === -1) {
+      // 若指定年度尚未列在表內，自動於最末列補建一列並套用標準公式
+      targetRow = Math.max(7, lastRow + 1);
+      const prevRow = targetRow - 1;
+      const prevAge = Number(planSheet.getRange(prevRow, 2).getValue()) || 28;
+      const prevYearVal = parseInt(planSheet.getRange(prevRow, 1).getValue(), 10) || (targetYear - 1);
+      const prevPlanned = Number(planSheet.getRange(prevRow, 3).getValue()) || 258000;
+      const yearsElapsed = Math.max(1, targetRow - 7);
+      const r = targetRow;
+      planSheet.getRange(r, 1, 1, 11).setValues([[
+        targetYear,
+        prevAge + (targetYear - prevYearVal),
+        Math.round(prevPlanned * 1.03),
+        Math.round(totalCost),
+        Math.round(totalMarketValue),
+        `=IF(ISNUMBER(D${r}), D${r}-D${r - 1}, "")`,
+        `=IF(ISNUMBER(E${r}), (E${r} / (E${r - 1} + F${r})) - 1, "")`,
+        `=IF(ISNUMBER(E${r}), (E${r} / D${r}) ^ (1 / ${yearsElapsed}) - 1, "")`,
+        `=IF(ISNUMBER(H${r}), IF(H${r}>=$C$4, "🚀 超越高標 (12%+)", IF(H${r}>=$C$3, "✅ 穩健達標 (8%~12%)", "⚠️ 暫時落後 (<8%)")), "")`,
+        `=IF(AND(ISNUMBER(F${r}), ISNUMBER(C${r})), IF(F${r}>=C${r}, "🎯 達成儲蓄目標", "⚠️ 儲蓄進度落後"), "")`,
+        `=IF(ISNUMBER(E${r}), E${r}/25000000, "")`
+      ]]);
+    } else {
+      // 先備份原儲存格值／公式至 [系統異動備份]
+      try {
+        const oldVals = planSheet.getRange(targetRow, 4, 1, 2).getValues()[0];
+        const oldForms = planSheet.getRange(targetRow, 4, 1, 2).getFormulas()[0];
+        backupTransactionRow(
+          ss,
+          '年度封關定格',
+          targetRow,
+          [String(targetYear), '計畫執行與目標診斷', '年度快照', '封關', oldVals[0], oldVals[1], '', oldForms[0], oldForms[1], ''],
+          `封關寫入 ${targetYear}：投入=${Math.round(totalCost)}, 市值=${Math.round(totalMarketValue)}`
+        );
+      } catch (bErr) {}
+
+      // 以純數字定格寫入 D 欄（累計總投入）與 E 欄（年底總市值），永久鎖定不受隔年新交易影響
+      planSheet.getRange(targetRow, 4, 1, 2).setValues([[
+        Math.round(totalCost),
+        Math.round(totalMarketValue)
+      ]]);
+    }
+
+    // 選配：若使用者勾選「同時讓下一年度即時連動總覽」，自動動態偵測總覽表列號並掛上公式
+    let linkedMsg = '';
+    if (linkNextYear && nextYearRow !== -1) {
+      try {
+        const overviewSheet = ss.getSheetByName('資產總覽與總報酬');
+        if (overviewSheet) {
+          const bounds = findOverviewBounds(overviewSheet);
+          const nextD = planSheet.getRange(nextYearRow, 4).getValue();
+          const nextE = planSheet.getRange(nextYearRow, 5).getValue();
+          if (nextD === '' && nextE === '') {
+            planSheet.getRange(nextYearRow, 4, 1, 2).setFormulas([[
+              `='資產總覽與總報酬'!C${bounds.costRow}`,
+              `='資產總覽與總報酬'!C${bounds.mvRow}`
+            ]]);
+            linkedMsg = `，並已為 ${targetYear + 1} 年接上即時追蹤公式`;
+          }
+        }
+      } catch (linkErr) {
+        Logger.log('連動次年度公式錯誤: ' + linkErr);
+      }
+    }
+
+    SpreadsheetApp.flush();
+    const freshPlan = readAnnualPlanData(ss);
+
+    return {
+      success: true,
+      message: `🔒 已將 ${targetYear} 年度封關定格寫入試算表${linkedMsg}！`,
+      annualPlan: freshPlan
+    };
+  } catch (err) {
+    return { success: false, message: '年度封關寫入失敗: ' + err.toString() };
+  }
 }
 
 /**

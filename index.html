@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>指數投資 Portfolio</title>
-  <meta name="app-version" content="2026.12.12-1">
+  <meta name="app-version" content="2026.12.30-1">
   
   <!-- 手機 App 專屬全螢幕模式 (Standalone PWA) -->
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -344,6 +344,10 @@
     html[data-theme="daylight"] .modal-surface .bg-slate-800 {
       background-color: #f1f5f9 !important;
       border-color: #cbd5e1 !important;
+    }
+    html[data-theme="daylight"] .modal-surface .btn-keep-white,
+    html[data-theme="daylight"] .modal-surface .btn-keep-white * {
+      color: #ffffff !important;
     }
     html[data-theme="daylight"] .modal-surface .border-slate-800,
     html[data-theme="daylight"] main > *:not(#heroAssetCard) .border-slate-800,
@@ -792,13 +796,20 @@
           <span class="text-sm font-black text-white tracking-tight">1974 哥吉拉財富進化</span>
           <span id="goalPercentBadge" class="text-[11px] font-mono font-black px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-500 border border-sky-500/40">--%</span>
         </div>
-        <button type="button" onclick="openGoalSettingsModal()" class="text-[11px] font-bold text-slate-400 hover:text-sky-400 flex items-center space-x-1 px-2.5 py-1 rounded-xl bg-slate-950/70 border border-slate-700/70 active:scale-95 transition shadow-sm shrink-0" title="自訂年齡、目標金額、每年再投入成本與預期報酬率">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-          </svg>
-          <span>目標設定</span>
-        </button>
+        <div class="flex items-center space-x-1.5 shrink-0">
+          <button type="button" onclick="openAnnualPlanModal()" class="relative text-[11px] font-bold text-sky-400 hover:text-sky-300 flex items-center space-x-1 px-2.5 py-1 rounded-xl bg-sky-500/10 border border-sky-500/35 active:scale-95 transition shadow-sm" title="查看歷年整年績效、當年淨獲利與年度封關定格">
+            <span>📋</span>
+            <span>年度計畫</span>
+            <span id="annualPlanSealDot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-400 ring-2 ring-slate-900 animate-pulse"></span>
+          </button>
+          <button type="button" onclick="openGoalSettingsModal()" class="text-[11px] font-bold text-slate-400 hover:text-sky-400 flex items-center space-x-1 px-2.5 py-1 rounded-xl bg-slate-950/70 border border-slate-700/70 active:scale-95 transition shadow-sm" title="自訂年齡、目標金額、每年再投入成本與預期報酬率">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+            <span>目標設定</span>
+          </button>
+        </div>
       </div>
 
       <!-- 總目標進度條 (放射熱線充能條) -->
@@ -1402,6 +1413,124 @@
     </div>
   </div>
 
+  <!-- [MODULAR FEATURE 7] 📋 自由人生年度戰報 & 一鍵年度封關定格 Modal（隱藏於 2500 萬進化卡內，主畫面零雜亂） -->
+  <div id="annualPlanModal" onclick="handleBackdropClose(event, 'annualPlanModal')" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-surface bg-slate-900 border border-slate-700 rounded-t-3xl sm:rounded-3xl p-5 max-w-lg w-full max-h-[89vh] overflow-y-auto custom-scroll space-y-4 shadow-2xl">
+      <!-- 標題列 -->
+      <div class="flex justify-between items-start pb-3 border-b border-slate-800">
+        <div class="space-y-0.5">
+          <div class="flex items-center space-x-2">
+            <span class="text-base">📋</span>
+            <h3 class="text-sm font-black text-white">自由人生年度戰報</h3>
+            <span id="annualPlanRecordedBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-500 border border-sky-500/30">已紀錄 -- 年</span>
+          </div>
+          <p class="text-[11px] text-slate-400">雙向同步「計畫執行與目標診斷」・每年一筆整年績效</p>
+        </div>
+        <button type="button" onclick="closeAnnualPlanModal()" class="text-slate-400 hover:text-white p-1 text-base">✕</button>
+      </div>
+
+      <!-- 活公式未封關提醒橫幅（僅在偵測到即時公式年度時顯示） -->
+      <div id="annualLiveFormulaAlert" class="hidden p-3 rounded-2xl bg-amber-500/10 border border-amber-500/35 text-[11px] text-amber-400 leading-relaxed flex items-start space-x-2">
+        <span class="text-sm shrink-0">⚡</span>
+        <div id="annualLiveFormulaAlertText" class="flex-1">偵測到尚未封關的即時公式年度</div>
+      </div>
+
+      <!-- 操作列：開啟一鍵年度封關定格 -->
+      <div class="flex items-center justify-between gap-2">
+        <button type="button" onclick="toggleAnnualSealForm()" id="btnToggleAnnualSeal" class="btn-keep-white flex-1 py-2.5 px-3 rounded-xl text-xs font-black bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-lg shadow-sky-500/20 active:scale-95 transition flex items-center justify-center space-x-1.5">
+          <span>📸</span>
+          <span id="btnToggleAnnualSealText">年度封關定格 / 紀錄整年資產</span>
+        </button>
+      </div>
+
+      <!-- 可收合：📸 年度封關定格表單 -->
+      <div id="annualSealFormBox" class="hidden light-subbox bg-slate-950/70 border border-sky-500/40 rounded-2xl p-3.5 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-black text-sky-400">📸 封關定格寫入 Google 試算表</span>
+          <button type="button" onclick="fillCurrentLiveIntoSealForm()" class="text-[10px] font-bold px-2 py-1 rounded-lg bg-sky-500/15 text-sky-400 border border-sky-500/30 active:scale-95 transition">⚡ 帶入目前最新資產</button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[10px] text-slate-400 font-bold mb-1">封關年度</label>
+            <select id="sealYearSelect" onchange="onSealYearSelectChange()" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-2 text-xs font-mono font-bold text-white outline-none focus:border-sky-500"></select>
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 font-bold mb-1">年底累計總投入</label>
+            <input type="number" id="sealTotalCostInput" oninput="updateAnnualSealPreview()" placeholder="例如 5368829" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-2 text-xs font-mono font-bold text-white outline-none focus:border-sky-500">
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 font-bold mb-1">年底總市值</label>
+            <input type="number" id="sealTotalMvInput" oninput="updateAnnualSealPreview()" placeholder="例如 7275865" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-2 text-xs font-mono font-bold text-white outline-none focus:border-sky-500">
+          </div>
+        </div>
+
+        <!-- 封關前即時預覽 -->
+        <div id="sealPreviewBox" class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 grid grid-cols-3 gap-2 text-center">
+          <div>
+            <div class="text-[9px] text-slate-400">當年新增投入</div>
+            <div id="sealPrevNewInv" class="text-[11px] font-mono font-black text-white mt-0.5">--</div>
+          </div>
+          <div>
+            <div class="text-[9px] text-slate-400">當年真實淨獲利</div>
+            <div id="sealPrevNetProfit" class="text-[11px] font-mono font-black text-white mt-0.5">--</div>
+          </div>
+          <div>
+            <div class="text-[9px] text-slate-400">單年報酬 (YoY)</div>
+            <div id="sealPrevYoy" class="text-[11px] font-mono font-black text-white mt-0.5">--</div>
+          </div>
+        </div>
+
+        <label class="flex items-start space-x-2 text-[11px] text-slate-300 cursor-pointer select-none">
+          <input type="checkbox" id="sealLinkNextYearChk" checked class="mt-0.5 rounded border-slate-600 text-sky-500 focus:ring-sky-500">
+          <span id="sealLinkNextYearLabel">封關定格後，若隔年仍是空白，自動為隔年接上總覽即時連動公式</span>
+        </label>
+
+        <div class="flex space-x-2 pt-0.5">
+          <button type="button" onclick="toggleAnnualSealForm(false)" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-400 hover:text-white transition">取消</button>
+          <button type="button" id="sealSubmitBtn" onclick="submitAnnualSnapshot()" class="btn-keep-white flex-1 py-2 rounded-xl text-xs font-black bg-emerald-600 hover:bg-emerald-500 text-white active:scale-95 transition">🔒 確認封關定格寫入</button>
+        </div>
+      </div>
+
+      <!-- 歷年年度績效柱狀圖 -->
+      <div id="annualPlanChartWrap" class="hidden light-subbox bg-slate-950/70 border border-slate-800 rounded-2xl p-3 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold text-slate-300">📊 歷年績效走勢</span>
+          <div class="inline-flex rounded-lg bg-slate-900 border border-slate-700/80 p-0.5 text-[10px] font-bold">
+            <button type="button" id="btnAnnualChartProfit" onclick="setAnnualChartMetric('PROFIT')" class="btn-keep-white px-2 py-0.5 rounded-md bg-sky-500 text-white transition">當年淨獲利</button>
+            <button type="button" id="btnAnnualChartYoy" onclick="setAnnualChartMetric('YOY')" class="px-2 py-0.5 rounded-md text-slate-400 hover:text-white transition">單年 YoY%</button>
+          </div>
+        </div>
+        <div class="relative h-32 w-full">
+          <canvas id="annualPlanChart"></canvas>
+        </div>
+      </div>
+
+      <!-- 歷年成績單卡片列表 -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-300">🏆 歷年封關成績單（新 ➔ 舊）</span>
+          <span class="text-[10px] text-slate-400">點 ✏️ 可補登或微調</span>
+        </div>
+        <div id="annualPlanList" class="space-y-2.5">
+          <div class="text-center py-6 text-xs text-slate-500">載入中...</div>
+        </div>
+      </div>
+
+      <!-- 展開未來年度預定儲蓄計畫切換 -->
+      <div id="annualFutureToggleWrap" class="hidden pt-1">
+        <button type="button" onclick="toggleFuturePlanYears()" id="btnToggleFutureYears" class="w-full py-2 rounded-xl text-[11px] font-bold bg-slate-800/80 text-slate-400 hover:text-sky-400 border border-slate-700/60 transition">
+          展開未來預定儲蓄藍圖 ▾
+        </button>
+        <div id="annualFutureList" class="hidden mt-2 space-y-1.5"></div>
+      </div>
+
+      <div class="pt-1">
+        <button type="button" onclick="closeAnnualPlanModal()" class="w-full py-2.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:text-white transition">關閉年度戰報</button>
+      </div>
+    </div>
+  </div>
+
   <!-- [MODULAR FEATURE 2] 🔍 單一標的深度戰績彈窗 Modal -->
   <div id="tickerDetailModal" onclick="handleBackdropClose(event, 'tickerDetailModal')" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="modal-surface bg-slate-900 border border-slate-700 rounded-t-3xl sm:rounded-3xl p-5 max-w-lg w-full max-h-[88vh] overflow-y-auto custom-scroll space-y-4 shadow-2xl">
@@ -1711,7 +1840,7 @@
       <div class="border-t border-slate-800 pt-4 space-y-2.5">
         <div class="flex items-center justify-between">
           <span class="text-xs font-bold text-sky-500">🚀 APP 版本與即時更新</span>
-          <span id="appVersionDisplay" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-500 border border-sky-500/30">v2026.12.12-1</span>
+          <span id="appVersionDisplay" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-500 border border-sky-500/30">v2026.12.30-1</span>
         </div>
         <p id="appUpdateStatusText" class="text-[10px] text-slate-400 leading-relaxed">
           每次推送新版上 GitHub 後，可在此 1 秒強制更新畫面（不會清除網址、暗號與安全鎖）。
@@ -2512,7 +2641,7 @@
     // ===============================
     // 🚀 APP 版本自動偵測與 1 秒強制更新（破解 iOS PWA 10 分鐘快取，100% 保留設定）
     // ===============================
-    const APP_VERSION = '2026.12.12-1';
+    const APP_VERSION = '2026.12.30-1';
     let pendingRemoteVersion = '';
     let lastUpdateCheckAt = 0;
 
@@ -2884,6 +3013,8 @@
       cachedRecords = data.recentRecords || [];
       cachedYearlyInvestedMap = data.yearlyInvestedMap || null;
       cachedMonthlyInvestedMap = data.monthlyInvestedMap || null;
+      cachedAnnualPlan = data.annualPlan || null;
+      updateAnnualPlanBadge();
       document.getElementById('historyTabLabel').innerText = `歷史 (${cachedRecords.length})`;
       populateHistoryYearOptions(cachedRecords);
       applyHistoryFilters();
@@ -2917,6 +3048,10 @@
       renderInvestDisciplineChart();
       applyHistoryFilters();
       calculateRebalancePlan();
+      const apModal = document.getElementById('annualPlanModal');
+      if (apModal && !apModal.classList.contains('hidden')) {
+        renderAnnualPlanModal();
+      }
     }
 
     // ==============================================================
@@ -3525,6 +3660,499 @@
       if (event && event.target && event.target.id === modalId) {
         event.target.classList.add('hidden');
       }
+    }
+
+    // ==============================================================
+    // [MODULAR FEATURE 7] 📋 自由人生年度戰報 & 一鍵年度封關定格引擎
+    // ==============================================================
+    let cachedAnnualPlan = null;
+    let annualChartMetric = 'PROFIT'; // 'PROFIT' | 'YOY'
+    let annualPlanChartInstance = null;
+    let showFuturePlanYears = false;
+
+    function updateAnnualPlanBadge() {
+      const dot = document.getElementById('annualPlanSealDot');
+      if (!dot) return;
+      const rows = (cachedAnnualPlan && cachedAnnualPlan.rows) ? cachedAnnualPlan.rows : [];
+      const now = new Date();
+      const curYr = now.getFullYear();
+      const curMo = now.getMonth() + 1;
+      // 若有活公式年度，或在 12 月下旬/1 月尚未封關，亮起低調提示小點
+      const hasLiveFormula = rows.some(r => r.hasSnapshot && (r.isFormulaCost || r.isFormulaMv) && r.year <= curYr);
+      const needYearEndSeal = (curMo === 12 && now.getDate() >= 20) || (curMo === 1 && !rows.some(r => r.year === curYr - 1 && r.hasSnapshot && !r.isFormulaMv));
+      if (hasLiveFormula && needYearEndSeal) {
+        dot.classList.remove('hidden');
+      } else {
+        dot.classList.add('hidden');
+      }
+    }
+
+    function openAnnualPlanModal() {
+      const modal = document.getElementById('annualPlanModal');
+      if (!modal) return;
+      toggleAnnualSealForm(false);
+      renderAnnualPlanModal();
+      modal.classList.remove('hidden');
+    }
+
+    function closeAnnualPlanModal() {
+      const modal = document.getElementById('annualPlanModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function toggleAnnualSealForm(forceState) {
+      const box = document.getElementById('annualSealFormBox');
+      const btnText = document.getElementById('btnToggleAnnualSealText');
+      if (!box) return;
+      const shouldShow = (typeof forceState === 'boolean') ? forceState : box.classList.contains('hidden');
+      if (shouldShow) {
+        box.classList.remove('hidden');
+        if (btnText) btnText.innerText = '收合封關填寫區 ▴';
+        populateSealYearOptions();
+      } else {
+        box.classList.add('hidden');
+        if (btnText) btnText.innerText = '年度封關定格 / 紀錄整年資產';
+      }
+    }
+
+    function populateSealYearOptions(preferredYear) {
+      const sel = document.getElementById('sealYearSelect');
+      if (!sel) return;
+      const rows = (cachedAnnualPlan && cachedAnnualPlan.rows) ? cachedAnnualPlan.rows : [];
+      const curYr = new Date().getFullYear();
+
+      const yearSet = new Set(rows.map(r => r.year));
+      yearSet.add(curYr);
+      const years = Array.from(yearSet).sort((a, b) => a - b);
+
+      // 預設優先選：指定年度 > 帶有活公式的年度 > 今年
+      let defaultYr = preferredYear;
+      if (!defaultYr) {
+        const liveRow = rows.find(r => r.hasSnapshot && (r.isFormulaCost || r.isFormulaMv));
+        defaultYr = liveRow ? liveRow.year : curYr;
+      }
+
+      sel.innerHTML = years.map(y => {
+        const r = rows.find(x => x.year === y);
+        const tag = r && r.hasSnapshot ? ((r.isFormulaCost || r.isFormulaMv) ? ' (即時公式)' : ' (已封關)') : '';
+        return `<option value="${y}" ${y === defaultYr ? 'selected' : ''}>${y}${tag}</option>`;
+      }).join('');
+
+      onSealYearSelectChange();
+    }
+
+    function onSealYearSelectChange() {
+      const sel = document.getElementById('sealYearSelect');
+      const costInput = document.getElementById('sealTotalCostInput');
+      const mvInput = document.getElementById('sealTotalMvInput');
+      const nextLbl = document.getElementById('sealLinkNextYearLabel');
+      const nextChk = document.getElementById('sealLinkNextYearChk');
+      if (!sel || !costInput || !mvInput) return;
+
+      const yr = parseInt(sel.value, 10);
+      const rows = (cachedAnnualPlan && cachedAnnualPlan.rows) ? cachedAnnualPlan.rows : [];
+      const row = rows.find(r => r.year === yr);
+
+      if (row && row.hasSnapshot) {
+        costInput.value = Math.round(row.totalCost);
+        mvInput.value = Math.round(row.totalMarketValue);
+      } else if (yr === new Date().getFullYear() && cachedTotalMarket > 0) {
+        costInput.value = Math.round(cachedTotalCost);
+        mvInput.value = Math.round(cachedTotalMarket);
+      } else {
+        costInput.value = '';
+        mvInput.value = '';
+      }
+
+      if (nextLbl) {
+        nextLbl.innerText = `封關定格 ${yr} 年後，若 ${yr + 1} 年仍是空白，自動為 ${yr + 1} 年接上總覽即時連動公式`;
+      }
+      if (nextChk) {
+        const nextRow = rows.find(r => r.year === yr + 1);
+        nextChk.checked = Boolean(nextRow && !nextRow.hasSnapshot && yr >= new Date().getFullYear() - 1);
+      }
+
+      updateAnnualSealPreview();
+    }
+
+    function fillCurrentLiveIntoSealForm() {
+      const costInput = document.getElementById('sealTotalCostInput');
+      const mvInput = document.getElementById('sealTotalMvInput');
+      if (costInput) costInput.value = Math.round(cachedTotalCost || 0);
+      if (mvInput) mvInput.value = Math.round(cachedTotalMarket || 0);
+      updateAnnualSealPreview();
+      showToast('已帶入目前最新累計投入與總市值！', 'success');
+    }
+
+    function prefillAnnualSealYear(yr) {
+      toggleAnnualSealForm(true);
+      populateSealYearOptions(yr);
+      const box = document.getElementById('annualSealFormBox');
+      if (box) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function updateAnnualSealPreview() {
+      const sel = document.getElementById('sealYearSelect');
+      const costVal = Number(document.getElementById('sealTotalCostInput')?.value);
+      const mvVal = Number(document.getElementById('sealTotalMvInput')?.value);
+      const newInvEl = document.getElementById('sealPrevNewInv');
+      const netProfitEl = document.getElementById('sealPrevNetProfit');
+      const yoyEl = document.getElementById('sealPrevYoy');
+      if (!sel || !newInvEl || !netProfitEl || !yoyEl) return;
+
+      if (!mvVal || isNaN(mvVal) || isNaN(costVal)) {
+        newInvEl.innerText = '--';
+        netProfitEl.innerText = '--';
+        netProfitEl.className = 'text-[11px] font-mono font-black text-white mt-0.5';
+        yoyEl.innerText = '--';
+        yoyEl.className = 'text-[11px] font-mono font-black text-white mt-0.5';
+        return;
+      }
+
+      const yr = parseInt(sel.value, 10);
+      const rows = (cachedAnnualPlan && cachedAnnualPlan.rows) ? cachedAnnualPlan.rows : [];
+      const prevRow = rows.filter(r => r.year < yr && r.hasSnapshot).sort((a, b) => b.year - a.year)[0];
+
+      if (!prevRow) {
+        const cumProfit = mvVal - costVal;
+        newInvEl.innerText = isPrivacyMode ? '****' : formatWan(costVal);
+        netProfitEl.innerText = isPrivacyMode ? '****' : `${cumProfit >= 0 ? '+' : ''}${formatWan(cumProfit)}`;
+        netProfitEl.className = `text-[11px] font-mono font-black mt-0.5 ${getTrendTextClass(cumProfit >= 0, false)}`;
+        yoyEl.innerText = '基準年';
+        yoyEl.className = 'text-[11px] font-mono font-bold text-slate-400 mt-0.5';
+      } else {
+        const newInv = costVal - prevRow.totalCost;
+        const netProfit = (mvVal - prevRow.totalMarketValue) - newInv;
+        const denom = prevRow.totalMarketValue + newInv;
+        const yoy = denom > 0 ? ((mvVal / denom) - 1) * 100 : 0;
+
+        newInvEl.innerText = isPrivacyMode ? '****' : `${newInv >= 0 ? '+' : ''}${formatWan(newInv)}`;
+        netProfitEl.innerText = isPrivacyMode ? '****' : `${netProfit >= 0 ? '+' : ''}${formatWan(netProfit)}`;
+        netProfitEl.className = `text-[11px] font-mono font-black mt-0.5 ${getTrendTextClass(netProfit >= 0, false)}`;
+        yoyEl.innerText = `${yoy >= 0 ? '+' : ''}${yoy.toFixed(2)}%`;
+        yoyEl.className = `text-[11px] font-mono font-black mt-0.5 ${getTrendTextClass(yoy >= 0, false)}`;
+      }
+    }
+
+    async function submitAnnualSnapshot() {
+      const sel = document.getElementById('sealYearSelect');
+      const costVal = Number(document.getElementById('sealTotalCostInput')?.value);
+      const mvVal = Number(document.getElementById('sealTotalMvInput')?.value);
+      const linkNext = Boolean(document.getElementById('sealLinkNextYearChk')?.checked);
+      const btn = document.getElementById('sealSubmitBtn');
+
+      const yr = parseInt(sel?.value, 10);
+      if (isNaN(yr) || isNaN(costVal) || isNaN(mvVal) || mvVal <= 0) {
+        showToast('請輸入有效的年底累計總投入與總市值', 'error');
+        return;
+      }
+
+      if (btn) {
+        btn.disabled = true;
+        btn.innerText = '寫入並定格計算中...';
+      }
+
+      try {
+        const res = await callGasApi({
+          action: 'saveAnnualSnapshot',
+          year: yr,
+          totalCost: Math.round(costVal),
+          totalMarketValue: Math.round(mvVal),
+          linkNextYear: linkNext
+        });
+        if (res && res.success) {
+          if (res.annualPlan) {
+            cachedAnnualPlan = res.annualPlan;
+          }
+          updateAnnualPlanBadge();
+          toggleAnnualSealForm(false);
+          renderAnnualPlanModal();
+          showToast(res.message || `已成功封關定格 ${yr} 年度！`, 'success');
+        } else {
+          showToast((res && res.message) || '封關寫入失敗（請確認已更新新版 Code.gs）', 'error');
+        }
+      } catch (err) {
+        showToast('連線寫入失敗：' + err.message, 'error');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerText = '🔒 確認封關定格寫入';
+        }
+      }
+    }
+
+    function setAnnualChartMetric(metric) {
+      annualChartMetric = metric;
+      const btnP = document.getElementById('btnAnnualChartProfit');
+      const btnY = document.getElementById('btnAnnualChartYoy');
+      if (btnP && btnY) {
+        if (metric === 'PROFIT') {
+          btnP.className = 'btn-keep-white px-2 py-0.5 rounded-md bg-sky-500 text-white transition';
+          btnY.className = 'px-2 py-0.5 rounded-md text-slate-400 hover:text-white transition';
+        } else {
+          btnY.className = 'btn-keep-white px-2 py-0.5 rounded-md bg-sky-500 text-white transition';
+          btnP.className = 'px-2 py-0.5 rounded-md text-slate-400 hover:text-white transition';
+        }
+      }
+      renderAnnualPlanChart();
+    }
+
+    function toggleFuturePlanYears() {
+      showFuturePlanYears = !showFuturePlanYears;
+      renderAnnualPlanModal();
+    }
+
+    function renderAnnualPlanModal() {
+      const listEl = document.getElementById('annualPlanList');
+      const badgeEl = document.getElementById('annualPlanRecordedBadge');
+      const alertBox = document.getElementById('annualLiveFormulaAlert');
+      const alertText = document.getElementById('annualLiveFormulaAlertText');
+      const chartWrap = document.getElementById('annualPlanChartWrap');
+      const futureWrap = document.getElementById('annualFutureToggleWrap');
+      const futureList = document.getElementById('annualFutureList');
+      const futureBtn = document.getElementById('btnToggleFutureYears');
+      if (!listEl) return;
+
+      if (!cachedAnnualPlan || !cachedAnnualPlan.exists) {
+        if (badgeEl) badgeEl.innerText = '尚未同步';
+        if (alertBox) alertBox.classList.add('hidden');
+        if (chartWrap) chartWrap.classList.add('hidden');
+        if (futureWrap) futureWrap.classList.add('hidden');
+        listEl.innerHTML = `
+          <div class="light-subbox p-4 rounded-2xl bg-slate-950/70 border border-slate-800 text-center space-y-2">
+            <div class="text-sm font-bold text-white">尚未讀取到「計畫執行與目標診斷」</div>
+            <p class="text-[11px] text-slate-400 leading-relaxed">
+              請先將最新版的 <b>Code.gs</b> 貼上 Google Apps Script 並重新部署，之後重整 APP 就會自動雙向同步你的年度計畫表！
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      const allRows = cachedAnnualPlan.rows || [];
+      const recordedRows = allRows.filter(r => r.hasSnapshot);
+      const futureRows = allRows.filter(r => !r.hasSnapshot);
+
+      if (badgeEl) badgeEl.innerText = `已紀錄 ${recordedRows.length} 年`;
+
+      // 檢查是否有「活公式」年度提醒跨年前定格
+      const liveRows = recordedRows.filter(r => r.isFormulaCost || r.isFormulaMv);
+      if (alertBox && alertText) {
+        if (liveRows.length > 0) {
+          const yrStr = liveRows.map(r => r.year).join('、');
+          alertBox.classList.remove('hidden');
+          alertText.innerHTML = `偵測到 <b>${yrStr} 年</b> 在試算表仍是即時連動公式！跨年前按「📸 年度封關定格」即可永久鎖定為純數字快照，避免明年交易把今年紀錄洗掉。`;
+        } else {
+          alertBox.classList.add('hidden');
+        }
+      }
+
+      // 圖表（至少 1 筆即可畫，呈現歷年淨獲利或 YoY）
+      if (chartWrap) {
+        if (recordedRows.length > 0) {
+          chartWrap.classList.remove('hidden');
+          renderAnnualPlanChart();
+        } else {
+          chartWrap.classList.add('hidden');
+        }
+      }
+
+      const fmtMoney = (v) => {
+        if (isPrivacyMode) return 'NT$ ****';
+        const r = Math.round(v || 0) || 0;
+        return `${r >= 0 ? '+' : ''}NT$ ${r.toLocaleString()}`;
+      };
+
+      if (recordedRows.length === 0) {
+        listEl.innerHTML = '<div class="text-center py-6 text-xs text-slate-500">尚無已封關年度，點擊上方「📸 年度封關定格」寫入第一筆吧！</div>';
+      } else {
+        const descRows = [...recordedRows].sort((a, b) => b.year - a.year);
+        listEl.innerHTML = descRows.map(r => {
+          const isLive = r.isFormulaCost || r.isFormulaMv;
+          const statusBadge = isLive
+            ? `<span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/35">⚡ 即時公式</span>`
+            : (r.isBaseline
+              ? `<span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">🚩 基準年起跑</span>`
+              : `<span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/35">🔒 已封關定格</span>`);
+
+          const profitVal = r.annualNetProfit !== null ? r.annualNetProfit : (r.cumulativeProfit || 0);
+          const profitLabel = r.isBaseline ? '累計帳面獲利' : '當年真實淨獲利';
+          const profitCls = getTrendTextClass(profitVal >= 0, false);
+
+          const yoyStr = r.yoyRate !== null ? `${r.yoyRate >= 0 ? '+' : ''}${r.yoyRate.toFixed(2)}%` : '--';
+          const yoyCls = r.yoyRate !== null ? getTrendTextClass(r.yoyRate >= 0, false) : 'text-slate-400';
+          const cagrStr = r.cagrRate !== null ? `CAGR ${r.cagrRate >= 0 ? '+' : ''}${r.cagrRate.toFixed(1)}%` : '起跑基準年';
+
+          const mvText = isPrivacyMode ? '**** 萬' : formatWan(r.totalMarketValue || 0);
+          const costText = isPrivacyMode ? '****' : formatWan(r.totalCost || 0);
+          const newInvText = r.actualNewInvest !== null
+            ? (isPrivacyMode ? '****' : formatWan(r.actualNewInvest))
+            : '--';
+          const plannedText = r.plannedInvest !== null
+            ? (isPrivacyMode ? '****' : formatWan(r.plannedInvest))
+            : '--';
+
+          const progPct = r.goalProgress !== null ? Math.min(100, Math.max(0, r.goalProgress)) : 0;
+          const progLabel = r.goalProgress !== null ? `${r.goalProgress.toFixed(2)}%` : '--%';
+
+          const diagPills = [];
+          if (r.cagrDiag && r.cagrDiag.indexOf('基準') === -1) {
+            diagPills.push(`<span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30">${r.cagrDiag}</span>`);
+          }
+          if (r.savingsDiag && r.savingsDiag.indexOf('基準') === -1) {
+            diagPills.push(`<span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">${r.savingsDiag}</span>`);
+          }
+
+          return `
+            <div class="light-subbox p-3.5 rounded-2xl bg-slate-950/70 border ${isLive ? 'border-amber-500/40' : 'border-slate-800'} space-y-2.5">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                  <span class="font-mono font-black text-base text-white">${r.year}</span>
+                  ${r.age ? `<span class="text-[10px] font-mono text-slate-400">${r.age} 歲</span>` : ''}
+                  ${statusBadge}
+                </div>
+                <button type="button" onclick="prefillAnnualSealYear(${r.year})" class="text-[10px] font-bold px-2 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-sky-400 active:scale-95 transition" title="封關定格或修改此年度">
+                  ${isLive ? '📸 立即定格' : '✏️ 修改'}
+                </button>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2 pt-1.5 border-t border-slate-800/70">
+                <div>
+                  <div class="text-[9px] text-slate-400">${profitLabel}</div>
+                  <div class="text-xs font-mono font-black mt-0.5 ${profitCls}">${fmtMoney(profitVal)}</div>
+                  <div class="text-[9px] font-mono text-slate-400 mt-0.5">累計 ${isPrivacyMode ? '****' : formatWan(r.cumulativeProfit || 0)}</div>
+                </div>
+                <div class="text-center">
+                  <div class="text-[9px] text-slate-400">單年報酬 YoY</div>
+                  <div class="text-xs font-mono font-black mt-0.5 ${yoyCls}">${yoyStr}</div>
+                  <div class="text-[9px] font-mono text-slate-400 mt-0.5">${cagrStr}</div>
+                </div>
+                <div class="text-right">
+                  <div class="text-[9px] text-slate-400">年底總市值</div>
+                  <div class="text-xs font-mono font-black text-white mt-0.5">${mvText}</div>
+                  <div class="text-[9px] font-mono text-slate-400 mt-0.5">投入 ${costText}</div>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between text-[10px] font-mono text-slate-400 pt-1 border-t border-slate-800/50">
+                <span>當年新增：<b class="text-white">${newInvText}</b>${r.plannedInvest ? ` / 預定 ${plannedText}` : ''}</span>
+                <span>🚩 2500萬：<b class="text-sky-400">${progLabel}</b></span>
+              </div>
+
+              <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                <div class="h-full rounded-full bg-gradient-to-r from-sky-500 to-cyan-400" style="width:${progPct}%"></div>
+              </div>
+
+              ${diagPills.length > 0 ? `<div class="flex flex-wrap gap-1.5 pt-0.5">${diagPills.join('')}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 未來年度預定投入藍圖（預設折疊，保持乾淨）
+      if (futureWrap && futureList && futureBtn) {
+        if (futureRows.length > 0) {
+          futureWrap.classList.remove('hidden');
+          const minYr = futureRows[0].year;
+          const maxYr = futureRows[futureRows.length - 1].year;
+          futureBtn.innerText = showFuturePlanYears
+            ? `收合未來預定儲蓄藍圖 (${minYr}–${maxYr}) ▴`
+            : `展開未來預定儲蓄藍圖 (${minYr}–${maxYr}) ▾`;
+
+          if (showFuturePlanYears) {
+            futureList.classList.remove('hidden');
+            futureList.innerHTML = futureRows.map(r => `
+              <div class="light-subbox flex items-center justify-between px-3 py-2 rounded-xl bg-slate-950/60 border border-slate-800/70 text-[11px] font-mono">
+                <div class="flex items-center space-x-2">
+                  <span class="font-bold text-slate-300">${r.year}</span>
+                  ${r.age ? `<span class="text-[10px] text-slate-500">${r.age} 歲</span>` : ''}
+                </div>
+                <div class="flex items-center space-x-2.5">
+                  <span class="text-slate-400">預定投入 <b class="text-sky-400">${r.plannedInvest ? (isPrivacyMode ? '****' : formatWan(r.plannedInvest)) : '--'}</b></span>
+                  <button type="button" onclick="prefillAnnualSealYear(${r.year})" class="text-[10px] px-1.5 py-0.5 rounded-md bg-slate-800 text-slate-400 hover:text-white">封關</button>
+                </div>
+              </div>
+            `).join('');
+          } else {
+            futureList.classList.add('hidden');
+          }
+        } else {
+          futureWrap.classList.add('hidden');
+        }
+      }
+    }
+
+    function renderAnnualPlanChart() {
+      const canvas = document.getElementById('annualPlanChart');
+      if (!canvas || typeof Chart === 'undefined') return;
+      const rows = (cachedAnnualPlan && cachedAnnualPlan.rows) ? cachedAnnualPlan.rows.filter(r => r.hasSnapshot) : [];
+      if (rows.length === 0) return;
+
+      const sorted = [...rows].sort((a, b) => a.year - b.year);
+      const labels = sorted.map(r => String(r.year));
+      const values = sorted.map(r => {
+        if (annualChartMetric === 'YOY') {
+          return r.yoyRate !== null ? r.yoyRate : 0;
+        }
+        const v = r.annualNetProfit !== null ? r.annualNetProfit : (r.cumulativeProfit || 0);
+        return Number((v / 10000).toFixed(1)); // 萬元
+      });
+
+      const colors = values.map(v => getTrendHex(v >= 0));
+      const isLight = document.documentElement.getAttribute('data-theme') === 'daylight';
+      const tickColor = isLight ? '#475569' : '#94a3b8';
+      const gridColor = isLight ? 'rgba(148,163,184,0.22)' : 'rgba(51,65,85,0.45)';
+
+      if (annualPlanChartInstance) {
+        annualPlanChartInstance.destroy();
+        annualPlanChartInstance = null;
+      }
+
+      annualPlanChartInstance = new Chart(canvas.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: annualChartMetric === 'YOY' ? '單年報酬率 (%)' : '當年淨獲利 (萬)',
+            data: values,
+            backgroundColor: colors,
+            borderRadius: 8,
+            maxBarThickness: 42
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const val = ctx.parsed.y;
+                  if (annualChartMetric === 'YOY') {
+                    return ` 單年報酬：${val >= 0 ? '+' : ''}${val.toFixed(2)}%`;
+                  }
+                  return isPrivacyMode ? ' 當年淨獲利：**** 萬' : ` 當年淨獲利：${val >= 0 ? '+' : ''}${val.toFixed(1)} 萬`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: tickColor, font: { family: 'monospace', size: 11, weight: 'bold' } }
+            },
+            y: {
+              grid: { color: gridColor },
+              ticks: {
+                color: tickColor,
+                font: { family: 'monospace', size: 10 },
+                callback: (v) => annualChartMetric === 'YOY' ? `${v}%` : (isPrivacyMode ? '***' : `${v}萬`)
+              }
+            }
+          }
+        }
+      });
     }
 
     // ==============================================================
