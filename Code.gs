@@ -606,8 +606,13 @@ function readAnnualPlanData(ss) {
     exists: false,
     cagrLow: 0.08,
     cagrHigh: 0.12,
+    autoSealEnabled: false,
     rows: []
   };
+
+  try {
+    result.autoSealEnabled = PropertiesService.getScriptProperties().getProperty('ANNUAL_AUTO_SEAL_INSTALLED') === 'true';
+  } catch (eProp) {}
 
   try {
     const planSheet = ss.getSheetByName('計畫執行與目標診斷');
@@ -803,6 +808,138 @@ function saveAnnualSnapshot(payload) {
     };
   } catch (err) {
     return { success: false, message: '年度封關寫入失敗: ' + err.toString() };
+  }
+}
+
+/**
+ * 【一次性安裝】建立每年 1 月 1 日早上 07:00~08:00 自動年度封關定格排程
+ * 使用方式：在 Google Apps Script 上方函式選單選取本函式 → 按一次「▶ 執行」並同意權限即可
+ */
+function installAnnualAutoSealTrigger() {
+  // 1. 先清除重複的舊排程，確保只保留一個乾淨觸發器
+  const triggers = ScriptApp.getProjectTriggers();
+  for (let i = 0; i < triggers.length; i++) {
+    if (triggers[i].getHandlerFunction() === 'autoSealPreviousYear') {
+      ScriptApp.deleteTrigger(triggers[i]);
+    }
+  }
+
+  // 2. 建立每月 1 號 07:00~08:00 喚醒檢查（程式內僅於 1 月 1 日執行前一年封關，2~12 月自動略過）
+  ScriptApp.newTrigger('autoSealPreviousYear')
+    .timeBased()
+    .onMonthDay(1)
+    .atHour(7)
+    .create();
+
+  PropertiesService.getScriptProperties().setProperty('ANNUAL_AUTO_SEAL_INSTALLED', 'true');
+  Logger.log('✅ 已成功安裝「每年 1/1 早上 07:00 自動年度封關定格」排程！未來每年跨年清晨將自動定格前一年資產並接上新年度公式。');
+}
+
+/**
+ * 【選用】移除自動年度封關排程
+ */
+function removeAnnualAutoSealTrigger() {
+  const triggers = ScriptApp.getProjectTriggers();
+  let removed = 0;
+  for (let i = 0; i < triggers.length; i++) {
+    if (triggers[i].getHandlerFunction() === 'autoSealPreviousYear') {
+      ScriptApp.deleteTrigger(triggers[i]);
+      removed++;
+    }
+  }
+  PropertiesService.getScriptProperties().deleteProperty('ANNUAL_AUTO_SEAL_INSTALLED');
+  Logger.log(`已移除 ${removed} 個自動年度封關排程。`);
+}
+
+/**
+ * 【自動排程主程式】每年 1 月 1 日早上 07:00 自動將前一年（如 2026）封關定格成純數字快照
+ * - 內建防呆：
+ *   1. 非 1 月份直接略過，不耗資源
+ *   2. 若前一年已手動封關定格（非活公式），絕不覆蓋
+ *   3. 若 GOOGLEFINANCE 暫時回傳 #N/A 或 0，自動退回改讀「每日資產走勢」該年最後一筆有效收盤快照，絕不寫入壞資料
+ *   4. 自動為新年度（如 2027）接上即時連動公式（若該列仍是空白）
+ */
+function autoSealPreviousYear() {
+  try {
+    const tz = Session.getScriptTimeZone() || 'Asia/Taipei';
+    const now = new Date();
+    const curMonth = parseInt(Utilities.formatDate(now, tz, 'M'), 10);
+    const curYear = parseInt(Utilities.formatDate(now, tz, 'yyyy'), 10);
+
+    // 僅於每年 1 月執行（1/1 早上 7 點：台股 12/31 與美股 12/31 盤後均已完整收盤，且全球休市）
+    if (curMonth !== 1) {
+      Logger.log(`目前為 ${curYear}/${curMonth} 月，非 1 月跨年封關期，自動略過。`);
+      return;
+    }
+
+    const targetYear = curYear - 1;
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const plan = readAnnualPlanData(ss);
+    if (!plan.exists) {
+      Logger.log('找不到 [計畫執行與目標診斷] 工作表，略過自動封關。');
+      return;
+    }
+
+    const targetRowInfo = plan.rows.find(r => r.year === targetYear);
+    if (targetRowInfo && targetRowInfo.hasSnapshot && !targetRowInfo.isFormulaCost && !targetRowInfo.isFormulaMv) {
+      Logger.log(`${targetYear} 年度已完成純數字封關定格，自動排程不重複覆蓋。`);
+      return;
+    }
+
+    // 優先從 [資產總覽與總報酬] 動態讀取最新收盤累計總投入與總市值
+    let finalCost = null;
+    let finalMv = null;
+    const overviewSheet = ss.getSheetByName('資產總覽與總報酬');
+    if (overviewSheet) {
+      SpreadsheetApp.flush();
+      const bounds = findOverviewBounds(overviewSheet);
+      const cVal = overviewSheet.getRange(bounds.costRow, 3).getValue();
+      const mVal = overviewSheet.getRange(bounds.mvRow, 3).getValue();
+      if (typeof cVal === 'number' && !isNaN(cVal) && typeof mVal === 'number' && !isNaN(mVal) && mVal > 0) {
+        finalCost = cVal;
+        finalMv = mVal;
+      }
+    }
+
+    // 防呆備援：若清早外部股價公式暫時 #N/A，退回改抓 [每日資產走勢] 該年度最後一筆有效收盤快照
+    if (finalMv === null || finalCost === null) {
+      const timelineSheet = ss.getSheetByName('每日資產走勢');
+      if (timelineSheet && timelineSheet.getLastRow() >= 2) {
+        const tRows = timelineSheet.getRange(2, 1, timelineSheet.getLastRow() - 1, 3).getValues();
+        for (let i = tRows.length - 1; i >= 0; i--) {
+          const dVal = tRows[i][0];
+          const mv = Number(tRows[i][1]);
+          const cost = Number(tRows[i][2]);
+          let y = null;
+          if (dVal instanceof Date) {
+            y = dVal.getFullYear();
+          } else if (dVal) {
+            y = parseInt(String(dVal).split(/[\/\-]/)[0], 10);
+          }
+          if (y === targetYear && !isNaN(mv) && mv > 0 && !isNaN(cost)) {
+            finalMv = mv;
+            finalCost = cost;
+            Logger.log(`總覽表暫無即時數值，已改用 [每日資產走勢] ${targetYear} 年末有效快照。`);
+            break;
+          }
+        }
+      }
+    }
+
+    if (finalMv === null || finalCost === null) {
+      Logger.log(`⚠️ 無法取得 ${targetYear} 年度有效總市值或總成本，已安全中止避免寫入錯誤資料。`);
+      return;
+    }
+
+    const res = saveAnnualSnapshot({
+      year: targetYear,
+      totalCost: finalCost,
+      totalMarketValue: finalMv,
+      linkNextYear: true
+    });
+    Logger.log(`🤖 自動年度封關結果 (${targetYear})：` + JSON.stringify(res.message));
+  } catch (err) {
+    Logger.log('autoSealPreviousYear 執行異常: ' + err);
   }
 }
 

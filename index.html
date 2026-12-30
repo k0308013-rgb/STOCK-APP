@@ -1435,12 +1435,17 @@
         <div id="annualLiveFormulaAlertText" class="flex-1">偵測到尚未封關的即時公式年度</div>
       </div>
 
-      <!-- 操作列：開啟一鍵年度封關定格 -->
-      <div class="flex items-center justify-between gap-2">
-        <button type="button" onclick="toggleAnnualSealForm()" id="btnToggleAnnualSeal" class="btn-keep-white flex-1 py-2.5 px-3 rounded-xl text-xs font-black bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-lg shadow-sky-500/20 active:scale-95 transition flex items-center justify-center space-x-1.5">
-          <span>📸</span>
-          <span id="btnToggleAnnualSealText">年度封關定格 / 紀錄整年資產</span>
-        </button>
+      <!-- 操作列：開啟一鍵年度封關定格 + 自動排程狀態 -->
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" onclick="toggleAnnualSealForm()" id="btnToggleAnnualSeal" class="btn-keep-white flex-1 py-2.5 px-3 rounded-xl text-xs font-black bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-lg shadow-sky-500/20 active:scale-95 transition flex items-center justify-center space-x-1.5">
+            <span>📸</span>
+            <span id="btnToggleAnnualSealText">年度封關定格 / 紀錄整年資產</span>
+          </button>
+        </div>
+        <div id="annualAutoSealStatus" class="hidden text-[10px] font-medium px-2.5 py-1.5 rounded-xl bg-slate-950/60 border border-slate-800/80 text-slate-400 flex items-center justify-between">
+          <span id="annualAutoSealStatusText">🤖 自動跨年封關排程狀態</span>
+        </div>
       </div>
 
       <!-- 可收合：📸 年度封關定格表單 -->
@@ -3907,6 +3912,8 @@
       const badgeEl = document.getElementById('annualPlanRecordedBadge');
       const alertBox = document.getElementById('annualLiveFormulaAlert');
       const alertText = document.getElementById('annualLiveFormulaAlertText');
+      const autoStatusBox = document.getElementById('annualAutoSealStatus');
+      const autoStatusText = document.getElementById('annualAutoSealStatusText');
       const chartWrap = document.getElementById('annualPlanChartWrap');
       const futureWrap = document.getElementById('annualFutureToggleWrap');
       const futureList = document.getElementById('annualFutureList');
@@ -3916,6 +3923,7 @@
       if (!cachedAnnualPlan || !cachedAnnualPlan.exists) {
         if (badgeEl) badgeEl.innerText = '尚未同步';
         if (alertBox) alertBox.classList.add('hidden');
+        if (autoStatusBox) autoStatusBox.classList.add('hidden');
         if (chartWrap) chartWrap.classList.add('hidden');
         if (futureWrap) futureWrap.classList.add('hidden');
         listEl.innerHTML = `
@@ -3934,6 +3942,16 @@
       const futureRows = allRows.filter(r => !r.hasSnapshot);
 
       if (badgeEl) badgeEl.innerText = `已紀錄 ${recordedRows.length} 年`;
+
+      // 顯示每年 1/1 早上 07:00 自動封關排程狀態
+      if (autoStatusBox && autoStatusText) {
+        autoStatusBox.classList.remove('hidden');
+        if (cachedAnnualPlan.autoSealEnabled) {
+          autoStatusText.innerHTML = '🤖 <b class="text-emerald-400">自動封關排程已啟用</b>：每年 1/1 早上 07:00 自動定格前一年並接上新年度公式';
+        } else {
+          autoStatusText.innerHTML = '🤖 尚未啟用自動排程（至 GAS 執行一次 <b>installAnnualAutoSealTrigger</b> 即可每年 1/1 自動封關）';
+        }
+      }
 
       // 檢查是否有「活公式」年度提醒跨年前定格
       const liveRows = recordedRows.filter(r => r.isFormulaCost || r.isFormulaMv);
